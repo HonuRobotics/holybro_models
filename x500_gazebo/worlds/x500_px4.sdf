@@ -17,7 +17,7 @@
   The world's name is part of the topics PX4 reads the sensors from, and
   model://x500_with_px4 is generated for this one: rename the world and PX4
   hears nothing. For another world, generate the model with
-  configure_vehicle.py --px4 --world.
+  configure_vehicle.py and its px4 and world options.
 -->
 <sdf version="1.12">
   <world name="x500_px4">
