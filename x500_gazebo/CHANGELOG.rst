@@ -4,6 +4,7 @@ Changelog for package x500_gazebo
 
 Forthcoming
 -----------
+* A PX4 SITL variant of the model: px4:=true on model.sdf.xacro adds the flight sensors again on the topics PX4 reads; model://x500_with_px4; configure_vehicle.py --px4 --world.
 * The motor command bus is bridged to ROS as actuator_msgs/msg/Actuators on /<name>/command/motor_speed.
 * One name per instance: configure_vehicle.py --name and the launch pose (x y z roll pitch yaw); joint states, topics, overrides and sensor frame ids under the instance name.
 * Motors and sensors placed by the assembly resolution; launch time loadouts via configure_vehicle.py; model://x500.

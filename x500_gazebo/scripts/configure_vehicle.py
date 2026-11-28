@@ -35,6 +35,10 @@ several copies of the vehicle can share one world without their topics
 colliding. The config that was actually used, with the override applied, is
 written next to the artifacts as vehicle.yaml. Without --name the config's
 topic_namespace (x500 by default) names the instance, as before.
+
+--px4 generates the model PX4 SITL can fly: the flight sensors again, on
+the topics PX4 subscribes to. Those carry the world's name, so --world must
+name the world the model is going into.
 """
 
 import argparse
@@ -44,6 +48,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 
 from ament_index_python.packages import (get_package_prefix,
                                          get_package_share_directory)
@@ -64,6 +69,9 @@ MODEL_CONFIG = """\
 # An instance name is a Gazebo model name, a topic prefix, a ROS namespace
 # and a TF prefix at once, so it is held to the strictest of those.
 NAME = re.compile(r'^[A-Za-z][A-Za-z0-9_]*$')
+
+# A world's name goes into the PX4 sensors' topics.
+WORLD = re.compile(r'^[A-Za-z0-9_]+$')
 
 
 def derive(config, name=None):
@@ -113,7 +121,27 @@ def rviz_config(template, name):
     return yaml.safe_dump(cfg, sort_keys=False)
 
 
-def configure(config, out_dir, name=None):
+def world_name(world):
+    """
+    Return the name of a world for the PX4 sensors' topics.
+
+    `world` is a world's name, or the path of an SDF file to read it from.
+    """
+    path = pathlib.Path(world)
+    if path.suffix == '.sdf':
+        try:
+            found = ET.parse(path).getroot().find('world')
+        except (OSError, ET.ParseError) as error:
+            sys.exit(f'cannot read the world {world!r}: {error}')
+        if found is None or not found.get('name'):
+            sys.exit(f'no <world name="..."> in {world!r}')
+        world = found.get('name')
+    if not WORLD.match(world):
+        sys.exit(f'invalid world name {world!r}: letters, digits and underscores')
+    return world
+
+
+def configure(config, out_dir, name=None, px4_world=None):
     """Generate the urdfs, model.sdf, model.config, bridge config and x500.rviz into out_dir."""
     desc = pathlib.Path(get_package_share_directory('x500_description'))
     gz = pathlib.Path(get_package_share_directory('x500_gazebo'))
@@ -141,8 +169,9 @@ def configure(config, out_dir, name=None):
         {'robot_state_publisher': {'ros__parameters': {
             'robot_description': urdf.read_text()}}}))
     sdf = out_dir / 'model.sdf'
+    px4 = ['px4:=true', f'px4_world:={px4_world}'] if px4_world else []
     sdf.write_text(run(['xacro', str(gz / 'model.sdf.xacro'),
-                        f'config_file:={config}', f'urdf_uri:=file://{gz_urdf}'],
+                        f'config_file:={config}', f'urdf_uri:=file://{gz_urdf}', *px4],
                        'model generation'))
     (out_dir / 'model.config').write_text(
         MODEL_CONFIG.format(name=instance_name(config_text)))
@@ -154,10 +183,12 @@ def configure(config, out_dir, name=None):
     return out_dir
 
 
-def cache_dir(config, name=None):
+def cache_dir(config, name=None, px4_world=None):
     """Per instance directory under $ROS_HOME, keyed by the effective config."""
     ros_home = pathlib.Path(os.environ.get('ROS_HOME', pathlib.Path.home() / '.ros'))
-    digest = hashlib.sha256(derive(config, name).encode()).hexdigest()[:12]
+    # The PX4 variant for a world is another loadout as far as the cache goes.
+    key = derive(config, name) + (f'\npx4_world: {px4_world}\n' if px4_world else '')
+    digest = hashlib.sha256(key.encode()).hexdigest()[:12]
     return ros_home / 'x500_gazebo' / digest
 
 
@@ -170,10 +201,18 @@ def main(argv=None):
     group.add_argument('--out-dir', help='directory to write the artifacts into')
     group.add_argument('--cache', action='store_true',
                        help='write into $ROS_HOME/x500_gazebo/<config hash>, print its path')
+    ap.add_argument('--px4', action='store_true',
+                    help='add the sensors PX4 SITL reads (needs --world)')
+    ap.add_argument('--world', help='with --px4: the world the model goes into, '
+                                    'by name or by its SDF file')
     args = ap.parse_args(argv)
+    if args.px4 and not args.world:
+        ap.error('--px4 needs --world: the PX4 sensor topics carry its name')
+    px4_world = world_name(args.world) if args.px4 else None
 
-    out_dir = cache_dir(args.config, args.name) if args.cache else args.out_dir
-    configure(args.config, out_dir, args.name)
+    out_dir = (cache_dir(args.config, args.name, px4_world) if args.cache
+               else args.out_dir)
+    configure(args.config, out_dir, args.name, px4_world)
     if args.cache:
         sys.stdout.write(str(out_dir))
     else:

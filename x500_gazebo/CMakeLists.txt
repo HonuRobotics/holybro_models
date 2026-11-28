@@ -63,6 +63,27 @@ install(FILES ${gz_urdf} DESTINATION share/${PROJECT_NAME}/models/x500)
 xacro_add_files(model.sdf.xacro DEPENDS ${vehicle_config} ${desc_urdf}
   INSTALL DESTINATION models/x500)
 install(FILES model.config DESTINATION share/${PROJECT_NAME}/models/x500)
+
+# The PX4 flavoured model: the SAME model.sdf.xacro expanded with px4:=true,
+# which adds the flight sensors again on the topics PX4 subscribes to. Those
+# topics carry the world's name, so this copy is for the world of
+# worlds/x500_px4.sdf; the launch generates one for whatever world and
+# instance it spawns into. A second model rather than a wrapper because
+# <include merge="true"> does not nest and the composed model already merge
+# includes its URDF, which it takes from model://x500.
+set(px4_sdf ${CMAKE_CURRENT_BINARY_DIR}/px4/model.sdf)
+add_custom_command(
+  OUTPUT ${px4_sdf}
+  COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/px4
+  COMMAND xacro ${CMAKE_CURRENT_SOURCE_DIR}/model.sdf.xacro
+          config_file:=${vehicle_config} px4:=true px4_world:=x500_px4
+          -o ${px4_sdf}
+  DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/model.sdf.xacro ${vehicle_config}
+          ${desc_urdf}
+  COMMENT "Expanding model.sdf.xacro with px4:=true")
+add_custom_target(${PROJECT_NAME}_px4_model ALL DEPENDS ${px4_sdf})
+install(FILES ${px4_sdf} models/x500_with_px4/model.config
+  DESTINATION share/${PROJECT_NAME}/models/x500_with_px4)
 install(FILES model.sdf.xacro DESTINATION share/${PROJECT_NAME})
 install(PROGRAMS
   scripts/generate_bridge_config.py
