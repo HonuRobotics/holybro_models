@@ -8,4 +8,5 @@ Install the models and run your first simulation.
 requirements
 installation
 first-simulation
+px4-setup
 ```

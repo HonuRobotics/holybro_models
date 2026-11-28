@@ -18,3 +18,11 @@ sphinx-build -W docs _build/html && python3 -m http.server -d _build/html
 
 The packages follow the standard ROS release flow (CHANGELOG.rst per
 package, bloom into rosdistro) once the interfaces settle.
+
+## Specs
+
+```{toctree}
+:maxdepth: 1
+
+px4-sitl-spec
+```
