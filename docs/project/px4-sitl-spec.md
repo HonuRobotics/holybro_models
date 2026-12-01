@@ -1,7 +1,8 @@
 # PX4 SITL spec
 
 The plan for flying the X500 under PX4 in simulation, stated so each part
-can be verified. It follows the form of `bluerobotics_models`' SITL spec:
+can be verified. It follows the form of `bluerobotics_models`'
+[SITL spec](https://honurobotics.github.io/bluerobotics_models/lyrical/developers/specs/SITL_SPEC.html):
 the spec and the source are both editable, a pull request may change either
 or both, and the unit of work and review is a phase.
 
@@ -67,16 +68,37 @@ binary that prints its usage.
 one, without changing the default one.
 
 `px4:=true` on `x500_gazebo/model.sdf.xacro` adds a massless link with the
-four flight sensors again, each on the topic PX4 subscribes to. The topic
-carries the world's name, so the variant takes `px4_world:=` too. The
-sensors carry noise: PX4 takes a sensor whose value never changes for a
-dead one and will not arm. A second model, `model://x500_with_px4`, is
-installed for the world `x500_px4`.
+four flight sensors again, each on the topic PX4 subscribes to.
+
+- **Every topic is written out in full.** PX4 expects
+  `.../link/base_link/sensor/...`, and a sensor left on its default topic
+  would carry the name of the link it is on, the massless one. So each of
+  the four has an explicit `<topic>`, and nothing may rely on the default.
+  The topic carries the world's name, so the variant takes `px4_world:=`
+  too.
+- **The second set is deliberate.** The variant runs a second IMU at
+  250 Hz, and a second barometer, magnetometer and NavSat, each with its
+  own noise, beside the ones ROS 2 reads. That is what keeps the variant
+  additive; they are not to be merged with the first set.
+- **The sensors carry noise.** PX4 takes a sensor whose value never changes
+  for a dead one and will not arm.
+- **The model's name in the world must be its `topic_namespace`.** PX4
+  builds the sensor topics and `/<model>/command/motor_speed` from the
+  model's name, and the `MulticopterMotorModel` plugins listen under
+  `robotNamespace`, which is `topic_namespace`. The generated model is
+  named after `topic_namespace`, so the two agree as generated. Including
+  it under another `<name>` breaks that with no error: PX4's motor commands
+  go nowhere.
+- A second model, `model://x500_with_px4`, is installed for the world
+  `x500_px4` and the name `x500`, both fixed when it is built. It is meant
+  for that world only; for another world or name, generate the model with
+  `configure_vehicle.py`.
 
 *Verified by (automated):* the default model has no trace of the variant;
 the variant has the four sensors on exactly PX4's topics for a given world
-and instance, each with noise; the motors' topic is
-`/<name>/command/motor_speed`; the installed model matches a fresh
+and instance, each with noise; the model's name, the motors'
+`robotNamespace` and the name in those topics are the same, so the motors'
+topic is `/<name>/command/motor_speed`; the installed model matches a fresh
 expansion.
 
 ### Phase 2: world, parameters, first flight
@@ -86,7 +108,17 @@ page a reviewer can follow.
 
 `worlds/x500_px4.sdf` has the variant in it. `params/x500_px4.params`
 holds what differs from PX4's own X500 airframe. `px4_sitl.py` starts PX4
-attached to the model with those parameters.
+attached to the model with those parameters, all through PX4's
+environment:
+
+- `PX4_SYS_AUTOSTART=4001` selects PX4's stock airframe, `gz_x500`, whose
+  defaults are the base.
+- Each line of the parameters file becomes `PX4_PARAM_<NAME>=<value>`.
+  PX4's SITL startup script sets every such variable with `param set`,
+  after it has loaded the airframe, so the file overrides the airframe.
+  No file is written into PX4's tree.
+- `PX4_GZ_STANDALONE=1`, `PX4_GZ_WORLD` and `PX4_GZ_MODEL_NAME` attach PX4
+  to the model in the running simulation.
 
 *Verified by (automated):* the world loads and the four PX4 topics carry
 data; the parameters file agrees with the rotor positions of the model;
