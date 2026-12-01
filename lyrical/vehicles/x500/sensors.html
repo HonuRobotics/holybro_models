@@ -93,6 +93,7 @@
 <li class="toctree-l5"><a class="reference internal" href="#gps">GPS</a></li>
 </ul>
 </li>
+<li class="toctree-l4"><a class="reference internal" href="#the-px4-variant">The PX4 variant</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="configuration.html">Configuration</a><ul>
@@ -271,6 +272,47 @@ or removed in the config moves or drops its topics
 GPS), which is the frame <code class="docutils literal notranslate"><span class="pre">robot_state_publisher</span></code> publishes for the
 instance.</p>
 </section>
+</section>
+<section id="the-px4-variant">
+<h2>The PX4 variant<a class="headerlink" href="#the-px4-variant" title="Link to this heading"></a></h2>
+<p>Generated with <code class="docutils literal notranslate"><span class="pre">px4:=true</span></code>, the model has the same four flight sensors a
+second time, for <a class="reference external" href="https://px4.io">PX4</a> in simulation. They are extra: every
+topic above is still there.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Gazebo topic</p></th>
+<th class="head"><p>Sensor</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">/world/&lt;world&gt;/model/&lt;name&gt;/link/base_link/sensor/imu_sensor/imu</span></code></p></td>
+<td><p>IMU, 250 Hz</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">/world/&lt;world&gt;/model/&lt;name&gt;/link/base_link/sensor/air_pressure_sensor/air_pressure</span></code></p></td>
+<td><p>Barometer, 50 Hz</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">/world/&lt;world&gt;/model/&lt;name&gt;/link/base_link/sensor/magnetometer_sensor/magnetometer</span></code></p></td>
+<td><p>Magnetometer, 100 Hz</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">/world/&lt;world&gt;/model/&lt;name&gt;/link/base_link/sensor/navsat_sensor/navsat</span></code></p></td>
+<td><p>GPS, 30 Hz</p></td>
+</tr>
+</tbody>
+</table>
+<p>These are the topics PX4 subscribes to, fixed in its code, and they are not
+bridged to ROS. The world’s name and the instance’s name are part of each,
+so a variant is generated for one world and one name.
+<code class="docutils literal notranslate"><span class="pre">model://x500_with_px4</span></code> is for the world <code class="docutils literal notranslate"><span class="pre">x500_px4</span></code> and the name <code class="docutils literal notranslate"><span class="pre">x500</span></code>:
+use it there, under its own name. Included under another <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code>, PX4
+cannot hear its sensors and its motors still listen on <code class="docutils literal notranslate"><span class="pre">/x500/...</span></code>, with no
+error. For another world or name, generate one:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>run<span class="w"> </span>x500_gazebo<span class="w"> </span>configure_vehicle.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--config<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>ros2<span class="w"> </span>pkg<span class="w"> </span>prefix<span class="w"> </span>--share<span class="w"> </span>x500_description<span class="k">)</span><span class="s2">"</span>/config/x500.yaml<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--px4<span class="w"> </span>--world<span class="w"> </span>my_world.sdf<span class="w"> </span>--out-dir<span class="w"> </span><span class="nv">$HOME</span>/my_x500
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">--world</span></code> takes a world’s name or its SDF file, and <code class="docutils literal notranslate"><span class="pre">--name</span></code> gives the
+instance a name of its own.</p>
 </section>
 </section>
 

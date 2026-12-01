@@ -40,3 +40,33 @@ Sensor messages carry the sensor's frame under the instance name
 (`<name>/base_link` for the flight sensors, `<name>/gps_antenna` for the
 GPS), which is the frame `robot_state_publisher` publishes for the
 instance.
+
+## The PX4 variant
+
+Generated with `px4:=true`, the model has the same four flight sensors a
+second time, for [PX4](https://px4.io) in simulation. They are extra: every
+topic above is still there.
+
+| Gazebo topic | Sensor |
+|---|---|
+| `/world/<world>/model/<name>/link/base_link/sensor/imu_sensor/imu` | IMU, 250 Hz |
+| `/world/<world>/model/<name>/link/base_link/sensor/air_pressure_sensor/air_pressure` | Barometer, 50 Hz |
+| `/world/<world>/model/<name>/link/base_link/sensor/magnetometer_sensor/magnetometer` | Magnetometer, 100 Hz |
+| `/world/<world>/model/<name>/link/base_link/sensor/navsat_sensor/navsat` | GPS, 30 Hz |
+
+These are the topics PX4 subscribes to, fixed in its code, and they are not
+bridged to ROS. The world's name and the instance's name are part of each,
+so a variant is generated for one world and one name.
+`model://x500_with_px4` is for the world `x500_px4` and the name `x500`:
+use it there, under its own name. Included under another `<name>`, PX4
+cannot hear its sensors and its motors still listen on `/x500/...`, with no
+error. For another world or name, generate one:
+
+```bash
+ros2 run x500_gazebo configure_vehicle.py \
+  --config "$(ros2 pkg prefix --share x500_description)"/config/x500.yaml \
+  --px4 --world my_world.sdf --out-dir $HOME/my_x500
+```
+
+`--world` takes a world's name or its SDF file, and `--name` gives the
+instance a name of its own.
