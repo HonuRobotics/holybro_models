@@ -250,15 +250,25 @@ def px4_sensors(root):
     return {s.get('name'): s for s in link[0].findall('sensor')} if link else {}
 
 
+def mentions_of_px4(root):
+    """Return what in a parsed model names PX4: tags, attributes and text."""
+    found = []
+    for element in root.iter():
+        for text in (element.tag, element.text, *element.attrib, *element.attrib.values()):
+            if text and 'px4' in text.lower():
+                found.append(f'<{element.tag}>: {text.strip()}')
+    return found
+
+
 def test_px4_variant_is_additive():
     """px4:=false generates what it always did; px4:=true only adds to it."""
     plain, plain_text = xacro(MODEL_XACRO, default_config())
     explicit, explicit_text = xacro(MODEL_XACRO, default_config(), 'px4:=false')
     assert plain_text == explicit_text
     assert not px4_sensors(plain)
-    assert 'px4' not in plain_text.split('-->', 1)[1].lower().replace(
-        "px4's", '').replace('px4 (bsd 3)', ''), \
-        'the default model mentions PX4 outside its comments'
+    # Parsed, so comments do not count: they may name PX4 freely.
+    assert not mentions_of_px4(plain), 'the default model has something of PX4 in it'
+    assert mentions_of_px4(xacro(MODEL_XACRO, default_config(), 'px4:=true')[0])
 
     variant, _ = xacro(MODEL_XACRO, default_config(), 'px4:=true')
     before = {s.get('name'): s.findtext('topic') for s in plain.iter('sensor')}
@@ -275,6 +285,8 @@ def test_px4_sensors_are_on_the_topics_px4_reads():
         config = default_config().replace(
             'topic_namespace: x500', f'topic_namespace: {name}')
         root, _ = xacro(MODEL_XACRO, config, 'px4:=true', f'px4_world:={world}')
+        # PX4 builds its topics from the model's name: it must be this one.
+        assert root.find('model').get('name') == name
         sensors = px4_sensors(root)
         assert set(sensors) == set(PX4_SENSORS)
         for sensor_name, (sensor_type, leaf) in PX4_SENSORS.items():
@@ -309,6 +321,21 @@ def test_px4_sensors_have_noise():
         assert stddevs and all(v > 0 for v in stddevs), f'{name} has no noise'
     assert len(list(sensors['imu_sensor'].iter('stddev'))) == 6
     assert len(list(sensors['magnetometer_sensor'].iter('stddev'))) == 3
+
+
+def test_px4_sensors_match_the_flight_sensors():
+    """The second set has the rate and the noise of the first, element for element."""
+    root, _ = xacro(MODEL_XACRO, default_config(), 'px4:=true')
+    flight = [li for li in root.iter('link') if li.get('name') == 'flight_sensors'][0]
+    first = {s.get('name'): s for s in flight.findall('sensor')}
+    second = px4_sensors(root)
+    for ours, theirs in (('imu', 'imu_sensor'), ('air_pressure', 'air_pressure_sensor'),
+                         ('magnetometer', 'magnetometer_sensor')):
+        kind = first[ours].get('type')
+        assert second[theirs].get('type') == kind
+        assert first[ours].findtext('update_rate') == second[theirs].findtext('update_rate')
+        assert ET.canonicalize(ET.tostring(first[ours].find(kind)), strip_text=True) == \
+            ET.canonicalize(ET.tostring(second[theirs].find(kind)), strip_text=True)
 
 
 def test_px4_sensors_ride_on_the_root_link():

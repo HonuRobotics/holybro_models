@@ -15,6 +15,13 @@ Written and tried on Ubuntu 26.04 with ROS 2 Lyrical and its Gazebo
 
 [Install the models](installation.md) into a colcon workspace; `~/ws` below.
 
+The Python environment below needs the `venv` module, which a fresh Ubuntu
+does not have:
+
+```bash
+sudo apt install python3-venv
+```
+
 ## What gets installed
 
 | Piece | What it is | How | Where |
@@ -61,11 +68,13 @@ and for ROS 2 Lyrical its client must be built for version 3 (PX4's
 
 ```bash
 cd ~/ws/thirdparty/PX4-Autopilot
-echo "CONFIG_UXRCE_DDS_CLIENT_USE_DDS_V3=y" >> boards/px4/sitl/default.px4board
+grep -qx 'CONFIG_UXRCE_DDS_CLIENT_USE_DDS_V3=y' boards/px4/sitl/default.px4board \
+  || echo 'CONFIG_UXRCE_DDS_CLIENT_USE_DDS_V3=y' >> boards/px4/sitl/default.px4board
 ```
 
-It changes nothing else, and only *PX4 from ROS 2*
-uses it.
+Only the ROS 2 link, *PX4 from ROS 2*, uses it; nothing else changes. The
+`grep` keeps the line from being added twice. The PX4 checkout is left
+modified, on purpose: `git status` in it shows this file.
 
 ## Build
 
@@ -85,7 +94,8 @@ Near the top of the output it must say which Gazebo it found:
 -- Looking for gz-sim -- found version 10.5.0
 ```
 
-and it ends by linking `bin/px4`. About 1200 steps, a few minutes.
+and it ends by linking `bin/px4`. Between 1200 and 1500 steps, a few
+minutes.
 
 ## Environment
 
@@ -120,9 +130,18 @@ Next: [Fly the X500 with PX4](px4-first-flight.md).
 
 ## Troubleshooting
 
-**`No module named 'em'`, or `kconfiglib`, during the build**: the
-environment is not active. `source venv-px4/bin/activate`, then `make`
-again.
+**`Fetched in submodule path ..., but it did not contain <sha>` while
+getting the submodules**: a submodule is pinned to a commit that is not at
+the tip of a branch, which a shallow fetch cannot reach. Run the same
+command without `--depth 1`:
+
+```bash
+git -C PX4-Autopilot submodule update --init --recursive
+```
+
+**`ModuleNotFoundError: No module named 'menuconfig'` during the build**:
+the environment is not active; `menuconfig` comes with `kconfiglib`, which
+is in it. `source venv-px4/bin/activate`, then `make` again.
 
 **The build stops in `uxrce_dds_client` with `does not match the source
 ... used to generate cache`**: the ROS 2 link line was added after a first
@@ -133,9 +152,11 @@ rm -rf build/px4_sitl_default/src/modules/uxrce_dds_client
 make px4_sitl_default
 ```
 
-**`Looking for gz-transport` finds nothing, and no `gz_bridge` is built**:
-ROS was not sourced before `make`. Remove `build/px4_sitl_default` and
-build again with it sourced.
+**The build succeeds, but it printed `Could NOT find gz-transport` and
+built no `gz_bridge`**: ROS was not sourced before `make`. Nothing fails
+here: the build leaves the bridge to Gazebo out and exits with 0, and PX4
+then cannot attach to a simulation. Remove `build/px4_sitl_default` and
+build again with ROS sourced.
 
 ## Reference
 

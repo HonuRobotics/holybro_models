@@ -72,6 +72,8 @@ NAME = re.compile(r'^[A-Za-z][A-Za-z0-9_]*$')
 
 # A world's name goes into the PX4 sensors' topics.
 WORLD = re.compile(r'^[A-Za-z0-9_]+$')
+# What --world takes for a world's file whether or not it exists.
+WORLD_FILES = ('.sdf', '.world')
 
 
 def derive(config, name=None):
@@ -125,10 +127,12 @@ def world_name(world):
     """
     Return the name of a world for the PX4 sensors' topics.
 
-    `world` is a world's name, or the path of an SDF file to read it from.
+    `world` is a world's name, or the path of an SDF file to read it from:
+    anything ending in .sdf or .world, and any other existing file that
+    could not be a name.
     """
     path = pathlib.Path(world)
-    if path.suffix == '.sdf':
+    if path.suffix in WORLD_FILES or (not WORLD.match(world) and path.is_file()):
         try:
             found = ET.parse(path).getroot().find('world')
         except (OSError, ET.ParseError) as error:
@@ -208,6 +212,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.px4 and not args.world:
         ap.error('--px4 needs --world: the PX4 sensor topics carry its name')
+    if args.world and not args.px4:
+        ap.error('--world is only used with --px4')
     px4_world = world_name(args.world) if args.px4 else None
 
     out_dir = (cache_dir(args.config, args.name, px4_world) if args.cache

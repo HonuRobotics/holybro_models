@@ -30,7 +30,7 @@
        topics are fixed in PX4's code and carry the world's name, so the
        variant is generated for one world: px4_world. Two models come out
        of this one source: model://x500 and model://x500_with_px4. See docs
-       getting-started/px4-first-flight. -->
+       vehicles/x500/sensors. -->
   <xacro:arg name="px4" default="false"/>
   <xacro:arg name="px4_world" default="x500_px4"/>
   <xacro:property name="px4" value="${'$(arg px4)'.lower() == 'true'}"/>
@@ -147,6 +147,57 @@
   <xacro:macro name="gz_no_slot" params="name parent xyz rpy:='0 0 0'">
   </xacro:macro>
 
+  <!-- The airframe's IMU, barometer and magnetometer: rate and noise in one
+       place, for the flight sensors ROS 2 reads and for the second set the
+       PX4 variant adds. PX4 (BSD 3) noise values. frame_id is left out when
+       not given. -->
+  <xacro:macro name="flight_imu" params="name topic frame_id:=''">
+    <sensor name="${name}" type="imu">
+      <xacro:unless value="${frame_id == ''}"><frame_id>${frame_id}</frame_id></xacro:unless>
+      <topic>${topic}</topic>
+      <always_on>1</always_on>
+      <update_rate>250</update_rate>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.0008726646</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.0008726646</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.0008726646</stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.00637</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.00637</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.00686</stddev></noise></z>
+        </linear_acceleration>
+      </imu>
+    </sensor>
+  </xacro:macro>
+
+  <xacro:macro name="flight_barometer" params="name topic frame_id:=''">
+    <sensor name="${name}" type="air_pressure">
+      <xacro:unless value="${frame_id == ''}"><frame_id>${frame_id}</frame_id></xacro:unless>
+      <topic>${topic}</topic>
+      <always_on>1</always_on>
+      <update_rate>50</update_rate>
+      <air_pressure>
+        <pressure><noise type="gaussian"><mean>0</mean><stddev>3</stddev></noise></pressure>
+      </air_pressure>
+    </sensor>
+  </xacro:macro>
+
+  <xacro:macro name="flight_magnetometer" params="name topic frame_id:=''">
+    <sensor name="${name}" type="magnetometer">
+      <xacro:unless value="${frame_id == ''}"><frame_id>${frame_id}</frame_id></xacro:unless>
+      <topic>${topic}</topic>
+      <always_on>1</always_on>
+      <update_rate>100</update_rate>
+      <magnetometer>
+        <x><noise type="gaussian"><stddev>0.0001</stddev></noise></x>
+        <y><noise type="gaussian"><stddev>0.0001</stddev></noise></y>
+        <z><noise type="gaussian"><stddev>0.0001</stddev></noise></z>
+      </magnetometer>
+    </sensor>
+  </xacro:macro>
+
   <!-- Named after the instance (the config's topic_namespace, or the name
        option of configure_vehicle.py): the model name, the topic namespace
        and, in the launch, the TF prefix are one and the same. -->
@@ -176,46 +227,12 @@
         </inertia>
       </inertial>
 
-      <sensor name="imu" type="imu">
-        <frame_id>${topic_ns}/${base_name}</frame_id>
-        <topic>${topic_ns}/imu</topic>
-        <always_on>1</always_on>
-        <update_rate>250</update_rate>
-        <imu>
-          <angular_velocity>
-            <x><noise type="gaussian"><mean>0.0</mean><stddev>0.0008726646</stddev></noise></x>
-            <y><noise type="gaussian"><mean>0.0</mean><stddev>0.0008726646</stddev></noise></y>
-            <z><noise type="gaussian"><mean>0.0</mean><stddev>0.0008726646</stddev></noise></z>
-          </angular_velocity>
-          <linear_acceleration>
-            <x><noise type="gaussian"><mean>0.0</mean><stddev>0.00637</stddev></noise></x>
-            <y><noise type="gaussian"><mean>0.0</mean><stddev>0.00637</stddev></noise></y>
-            <z><noise type="gaussian"><mean>0.0</mean><stddev>0.00686</stddev></noise></z>
-          </linear_acceleration>
-        </imu>
-      </sensor>
-
-      <sensor name="air_pressure" type="air_pressure">
-        <frame_id>${topic_ns}/${base_name}</frame_id>
-        <topic>${topic_ns}/air_pressure</topic>
-        <always_on>1</always_on>
-        <update_rate>50</update_rate>
-        <air_pressure>
-          <pressure><noise type="gaussian"><mean>0</mean><stddev>3</stddev></noise></pressure>
-        </air_pressure>
-      </sensor>
-
-      <sensor name="magnetometer" type="magnetometer">
-        <frame_id>${topic_ns}/${base_name}</frame_id>
-        <topic>${topic_ns}/mag</topic>
-        <always_on>1</always_on>
-        <update_rate>100</update_rate>
-        <magnetometer>
-          <x><noise type="gaussian"><stddev>0.0001</stddev></noise></x>
-          <y><noise type="gaussian"><stddev>0.0001</stddev></noise></y>
-          <z><noise type="gaussian"><stddev>0.0001</stddev></noise></z>
-        </magnetometer>
-      </sensor>
+      <xacro:flight_imu name="imu" topic="${topic_ns}/imu"
+                        frame_id="${topic_ns}/${base_name}"/>
+      <xacro:flight_barometer name="air_pressure" topic="${topic_ns}/air_pressure"
+                              frame_id="${topic_ns}/${base_name}"/>
+      <xacro:flight_magnetometer name="magnetometer" topic="${topic_ns}/mag"
+                                 frame_id="${topic_ns}/${base_name}"/>
     </link>
     <joint name="flight_sensors_joint" type="fixed">
       <parent>${base_name}</parent>
@@ -236,7 +253,8 @@
          to it and name those topics outright. A model generated for one
          world name is deaf in a world of another.
 
-         They carry noise, the same as the flight sensors above, and must:
+         They carry noise, from the same macros as the flight sensors above, so
+         the two sets cannot drift apart, and must:
          PX4 takes a sensor whose value never changes for a dead one
          ("STALE") and refuses to arm. Rates are those of PX4's own x500.
          Motors need nothing: PX4 publishes gz.msgs.Actuators on
@@ -253,41 +271,11 @@
             <iyy>1e-8</iyy><iyz>0</iyz><izz>1e-8</izz>
           </inertia>
         </inertial>
-        <sensor name="imu_sensor" type="imu">
-          <topic>${px4_base}/imu_sensor/imu</topic>
-          <always_on>1</always_on>
-          <update_rate>250</update_rate>
-          <imu>
-            <angular_velocity>
-              <x><noise type="gaussian"><mean>0.0</mean><stddev>0.0008726646</stddev></noise></x>
-              <y><noise type="gaussian"><mean>0.0</mean><stddev>0.0008726646</stddev></noise></y>
-              <z><noise type="gaussian"><mean>0.0</mean><stddev>0.0008726646</stddev></noise></z>
-            </angular_velocity>
-            <linear_acceleration>
-              <x><noise type="gaussian"><mean>0.0</mean><stddev>0.00637</stddev></noise></x>
-              <y><noise type="gaussian"><mean>0.0</mean><stddev>0.00637</stddev></noise></y>
-              <z><noise type="gaussian"><mean>0.0</mean><stddev>0.00686</stddev></noise></z>
-            </linear_acceleration>
-          </imu>
-        </sensor>
-        <sensor name="air_pressure_sensor" type="air_pressure">
-          <topic>${px4_base}/air_pressure_sensor/air_pressure</topic>
-          <always_on>1</always_on>
-          <update_rate>50</update_rate>
-          <air_pressure>
-            <pressure><noise type="gaussian"><mean>0</mean><stddev>3</stddev></noise></pressure>
-          </air_pressure>
-        </sensor>
-        <sensor name="magnetometer_sensor" type="magnetometer">
-          <topic>${px4_base}/magnetometer_sensor/magnetometer</topic>
-          <always_on>1</always_on>
-          <update_rate>100</update_rate>
-          <magnetometer>
-            <x><noise type="gaussian"><stddev>0.0001</stddev></noise></x>
-            <y><noise type="gaussian"><stddev>0.0001</stddev></noise></y>
-            <z><noise type="gaussian"><stddev>0.0001</stddev></noise></z>
-          </magnetometer>
-        </sensor>
+        <xacro:flight_imu name="imu_sensor" topic="${px4_base}/imu_sensor/imu"/>
+        <xacro:flight_barometer name="air_pressure_sensor"
+                                topic="${px4_base}/air_pressure_sensor/air_pressure"/>
+        <xacro:flight_magnetometer name="magnetometer_sensor"
+                                   topic="${px4_base}/magnetometer_sensor/magnetometer"/>
         <sensor name="navsat_sensor" type="navsat">
           <topic>${px4_base}/navsat_sensor/navsat</topic>
           <always_on>1</always_on>
