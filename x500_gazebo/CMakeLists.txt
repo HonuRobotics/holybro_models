@@ -91,6 +91,8 @@ install(PROGRAMS
   scripts/configure_vehicle.py
   scripts/px4_sitl.py
   DESTINATION lib/${PROJECT_NAME})
+# Not a tool: the two above import it from beside them.
+install(FILES scripts/x500_names.py DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
