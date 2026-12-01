@@ -199,3 +199,93 @@ def test_rejects_a_name_that_is_not_a_ros_name(tmp_path):
                              capture_output=True, text=True, timeout=180)
         assert out.returncode != 0, bad
         assert 'invalid instance name' in out.stderr, bad
+
+
+def px4_topics(model_sdf):
+    """Return the topics of the PX4 sensors of a model.sdf."""
+    root = ET.parse(model_sdf).getroot()
+    return sorted(s.findtext('topic') for li in root.iter('link')
+                  if li.get('name') == 'px4_sensors' for s in li.findall('sensor'))
+
+
+def run_tool(*args):
+    """Run the tool with the default config; return the finished process."""
+    return subprocess.run([str(TOOL), '--config', str(DEFAULT_CONFIG), *args],
+                          capture_output=True, text=True, timeout=180)
+
+
+def test_px4_variant_for_a_world_and_a_name(tmp_path):
+    """--px4 puts the PX4 sensors on the topics of that world and instance."""
+    out = run_tool('--out-dir', str(tmp_path / 'a'), '--px4', '--world', 'harbour',
+                   '--name', 'uav_a')
+    assert out.returncode == 0, out.stderr
+    topics = px4_topics(tmp_path / 'a' / 'model.sdf')
+    assert len(topics) == 4
+    assert all(t.startswith('/world/harbour/model/uav_a/link/base_link/sensor/')
+               for t in topics)
+    # Without it, none; the rest of the artifacts are the same either way.
+    out = run_tool('--out-dir', str(tmp_path / 'b'), '--name', 'uav_a')
+    assert out.returncode == 0, out.stderr
+    assert px4_topics(tmp_path / 'b' / 'model.sdf') == []
+    for name in ('x500.urdf', 'ros_gz_bridge.yaml', 'vehicle.yaml'):
+        assert (tmp_path / 'a' / name).read_text() == (tmp_path / 'b' / name).read_text()
+
+
+def test_px4_world_name_is_read_from_a_world_file(tmp_path):
+    """--world takes a world's SDF file and uses the name inside it."""
+    world = tmp_path / 'anything.sdf'
+    world.write_text('<sdf version="1.12"><world name="reef_7"/></sdf>')
+    out = run_tool('--out-dir', str(tmp_path / 'v'), '--px4', '--world', str(world))
+    assert out.returncode == 0, out.stderr
+    assert all(t.startswith('/world/reef_7/model/x500/')
+               for t in px4_topics(tmp_path / 'v' / 'model.sdf'))
+    # A .world file is a world's file too, and so is any other file there is.
+    for number, file_name in enumerate(('harbour.world', 'harbour.xml')):
+        world = tmp_path / file_name
+        world.write_text(f'<sdf version="1.12"><world name="quay_{number}"/></sdf>')
+        out_dir = tmp_path / f'w{number}'
+        out = run_tool('--out-dir', str(out_dir), '--px4', '--world', str(world))
+        assert out.returncode == 0, out.stderr
+        assert all(t.startswith(f'/world/quay_{number}/model/x500/')
+                   for t in px4_topics(out_dir / 'model.sdf'))
+
+
+def test_px4_refusals(tmp_path):
+    """--px4 without a world, a world with no name, and a bad name all refuse."""
+    out = run_tool('--out-dir', str(tmp_path / 'v'), '--px4')
+    assert out.returncode != 0 and '--world' in out.stderr
+    # A world without --px4 would be ignored: say so instead.
+    out = run_tool('--out-dir', str(tmp_path / 'v'), '--world', 'harbour')
+    assert out.returncode != 0 and 'only used with --px4' in out.stderr
+    out = run_tool('--out-dir', str(tmp_path / 'v'), '--px4',
+                   '--world', str(tmp_path / 'no.world'))
+    assert out.returncode != 0 and 'cannot read' in out.stderr
+    empty = tmp_path / 'empty.sdf'
+    empty.write_text('<sdf version="1.12"/>')
+    out = run_tool('--out-dir', str(tmp_path / 'v'), '--px4', '--world', str(empty))
+    assert out.returncode != 0 and 'no <world' in out.stderr
+    out = run_tool('--out-dir', str(tmp_path / 'v'), '--px4', '--world', str(tmp_path / 'no.sdf'))
+    assert out.returncode != 0 and 'cannot read' in out.stderr
+    out = run_tool('--out-dir', str(tmp_path / 'v'), '--px4', '--world', 'a world')
+    assert out.returncode != 0 and 'invalid world name' in out.stderr
+    assert not (tmp_path / 'v' / 'model.sdf').exists()
+
+
+def test_px4_cache_is_per_world():
+    """The cached directory of a PX4 variant differs by world and from the plain one."""
+    with tempfile.TemporaryDirectory() as home:
+        env = dict(os.environ, ROS_HOME=home)
+
+        def cached(*args):
+            out = subprocess.run([str(TOOL), '--config', str(DEFAULT_CONFIG), '--cache', *args],
+                                 capture_output=True, text=True, timeout=180, env=env)
+            assert out.returncode == 0, out.stderr
+            return out.stdout
+
+        plain = cached()
+        a = cached('--px4', '--world', 'a')
+        b = cached('--px4', '--world', 'b')
+        assert len({plain, a, b}) == 3
+        assert cached('--px4', '--world', 'a') == a
+        assert px4_topics(Path(plain) / 'model.sdf') == []
+        assert all('/world/b/' in t for t in px4_topics(Path(b) / 'model.sdf'))

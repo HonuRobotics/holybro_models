@@ -38,13 +38,13 @@ _spec.loader.exec_module(bridge_gen)
 GRAVITY = 9.81
 
 
-def xacro(top_file, config_text):
+def xacro(top_file, config_text, *args):
     """Run xacro with a temp config; return the parsed XML root and text."""
     with tempfile.NamedTemporaryFile('w', suffix='.yaml', delete=False) as f:
         f.write(config_text)
         config_path = f.name
     out = subprocess.run(
-        ['xacro', str(top_file), f'config_file:={config_path}'],
+        ['xacro', str(top_file), f'config_file:={config_path}', *args],
         check=True, capture_output=True, text=True, timeout=60)
     return ET.fromstring(out.stdout), out.stdout
 
@@ -232,3 +232,132 @@ def test_gltf_visuals_are_rotated_for_each_consumer():
         assert (r_roll, r_pitch) == (0.0, 0.0)
         assert (g_roll, g_pitch) == (1.5708, 0.0)
         assert r_yaw == g_yaw
+
+
+# The four sensors PX4's Gazebo bridge subscribes to, by the name PX4 gives
+# each and the last part of its topic (PX4 v1.18.0, GZBridge.cpp).
+PX4_SENSORS = {
+    'imu_sensor': ('imu', 'imu'),
+    'air_pressure_sensor': ('air_pressure', 'air_pressure'),
+    'magnetometer_sensor': ('magnetometer', 'magnetometer'),
+    'navsat_sensor': ('navsat', 'navsat'),
+}
+
+
+def px4_sensors(root):
+    """Return the sensors of the PX4 link, by name."""
+    link = [li for li in root.iter('link') if li.get('name') == 'px4_sensors']
+    return {s.get('name'): s for s in link[0].findall('sensor')} if link else {}
+
+
+def mentions_of_px4(root):
+    """Return what in a parsed model names PX4: tags, attributes and text."""
+    found = []
+    for element in root.iter():
+        for text in (element.tag, element.text, *element.attrib, *element.attrib.values()):
+            if text and 'px4' in text.lower():
+                found.append(f'<{element.tag}>: {text.strip()}')
+    return found
+
+
+def test_px4_variant_is_additive():
+    """px4:=false generates what it always did; px4:=true only adds to it."""
+    plain, plain_text = xacro(MODEL_XACRO, default_config())
+    explicit, explicit_text = xacro(MODEL_XACRO, default_config(), 'px4:=false')
+    assert plain_text == explicit_text
+    assert not px4_sensors(plain)
+    # Parsed, so comments do not count: they may name PX4 freely.
+    assert not mentions_of_px4(plain), 'the default model has something of PX4 in it'
+    assert mentions_of_px4(xacro(MODEL_XACRO, default_config(), 'px4:=true')[0])
+
+    variant, _ = xacro(MODEL_XACRO, default_config(), 'px4:=true')
+    before = {s.get('name'): s.findtext('topic') for s in plain.iter('sensor')}
+    after = {s.get('name'): s.findtext('topic') for s in variant.iter('sensor')}
+    assert before.items() <= after.items(), \
+        'the variant lost or moved a sensor of the default model'
+    assert set(after) - set(before) == set(PX4_SENSORS)
+    assert len(motor_plugins(variant)) == len(motor_plugins(plain))
+
+
+def test_px4_sensors_are_on_the_topics_px4_reads():
+    """The variant's sensors publish exactly where PX4 subscribes."""
+    for world, name in (('x500_px4', 'x500'), ('my_world', 'uav_a')):
+        config = default_config().replace(
+            'topic_namespace: x500', f'topic_namespace: {name}')
+        root, _ = xacro(MODEL_XACRO, config, 'px4:=true', f'px4_world:={world}')
+        # PX4 builds its topics from the model's name: it must be this one.
+        assert root.find('model').get('name') == name
+        sensors = px4_sensors(root)
+        assert set(sensors) == set(PX4_SENSORS)
+        for sensor_name, (sensor_type, leaf) in PX4_SENSORS.items():
+            sensor = sensors[sensor_name]
+            assert sensor.get('type') == sensor_type
+            assert sensor.findtext('topic') == (
+                f'/world/{world}/model/{name}/link/base_link/sensor/'
+                f'{sensor_name}/{leaf}')
+            assert sensor.findtext('always_on') == '1'
+        # The motors take PX4's commands as they are.
+        for plugin in motor_plugins(root):
+            assert plugin.findtext('robotNamespace') == name
+            assert plugin.findtext('commandSubTopic') == 'command/motor_speed'
+    # The default world of the variant is the one this package ships.
+    root, _ = xacro(MODEL_XACRO, default_config(), 'px4:=true')
+    assert px4_sensors(root)['imu_sensor'].findtext('topic').startswith(
+        '/world/x500_px4/model/x500/')
+
+
+def test_px4_sensors_have_noise():
+    """
+    Every PX4 sensor that can stand still carries noise.
+
+    PX4 takes a sensor whose value does not change for a dead one ("STALE")
+    and refuses to arm, so a noiseless IMU, barometer or magnetometer on a
+    vehicle at rest grounds it. The NavSat is exempt: PX4 adds its own.
+    """
+    root, _ = xacro(MODEL_XACRO, default_config(), 'px4:=true')
+    sensors = px4_sensors(root)
+    for name in ('imu_sensor', 'air_pressure_sensor', 'magnetometer_sensor'):
+        stddevs = [float(e.text) for e in sensors[name].iter('stddev')]
+        assert stddevs and all(v > 0 for v in stddevs), f'{name} has no noise'
+    assert len(list(sensors['imu_sensor'].iter('stddev'))) == 6
+    assert len(list(sensors['magnetometer_sensor'].iter('stddev'))) == 3
+
+
+def test_px4_sensors_match_the_flight_sensors():
+    """The second set has the rate and the noise of the first, element for element."""
+    root, _ = xacro(MODEL_XACRO, default_config(), 'px4:=true')
+    flight = [li for li in root.iter('link') if li.get('name') == 'flight_sensors'][0]
+    first = {s.get('name'): s for s in flight.findall('sensor')}
+    second = px4_sensors(root)
+    for ours, theirs in (('imu', 'imu_sensor'), ('air_pressure', 'air_pressure_sensor'),
+                         ('magnetometer', 'magnetometer_sensor')):
+        kind = first[ours].get('type')
+        assert second[theirs].get('type') == kind
+        assert first[ours].findtext('update_rate') == second[theirs].findtext('update_rate')
+        assert ET.canonicalize(ET.tostring(first[ours].find(kind)), strip_text=True) == \
+            ET.canonicalize(ET.tostring(second[theirs].find(kind)), strip_text=True)
+
+
+def test_px4_sensors_ride_on_the_root_link():
+    """The PX4 link is fixed to the root link, at its origin."""
+    root, _ = xacro(MODEL_XACRO, default_config(), 'px4:=true')
+    link = [li for li in root.iter('link') if li.get('name') == 'px4_sensors'][0]
+    assert link.find('pose').get('relative_to') == 'base_link'
+    assert [float(v) for v in link.findtext('pose').split()] == [0.0] * 6
+    joint = [j for j in root.iter('joint') if j.get('name') == 'px4_sensors_joint'][0]
+    assert joint.get('type') == 'fixed'
+    assert joint.findtext('parent') == 'base_link'
+    assert joint.findtext('child') == 'px4_sensors'
+
+
+def test_installed_px4_model_matches_a_fresh_expansion():
+    """model://x500_with_px4 is the shipped config with px4:=true, for x500_px4."""
+    installed = GZ_SHARE / 'models' / 'x500_with_px4'
+    assert (installed / 'model.config').is_file()
+    config = ET.parse(installed / 'model.config').getroot()
+    assert config.findtext('name') == 'x500_with_px4'
+    shipped = ET.parse(installed / 'model.sdf').getroot()
+    fresh, _ = xacro(MODEL_XACRO, default_config(), 'px4:=true', 'px4_world:=x500_px4')
+    assert {n: s.findtext('topic') for n, s in px4_sensors(shipped).items()} == \
+        {n: s.findtext('topic') for n, s in px4_sensors(fresh).items()}
+    assert shipped.find('model').get('name') == 'x500'
