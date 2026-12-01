@@ -239,12 +239,27 @@ def test_px4_world_name_is_read_from_a_world_file(tmp_path):
     assert out.returncode == 0, out.stderr
     assert all(t.startswith('/world/reef_7/model/x500/')
                for t in px4_topics(tmp_path / 'v' / 'model.sdf'))
+    # A .world file is a world's file too, and so is any other file there is.
+    for number, file_name in enumerate(('harbour.world', 'harbour.xml')):
+        world = tmp_path / file_name
+        world.write_text(f'<sdf version="1.12"><world name="quay_{number}"/></sdf>')
+        out_dir = tmp_path / f'w{number}'
+        out = run_tool('--out-dir', str(out_dir), '--px4', '--world', str(world))
+        assert out.returncode == 0, out.stderr
+        assert all(t.startswith(f'/world/quay_{number}/model/x500/')
+                   for t in px4_topics(out_dir / 'model.sdf'))
 
 
 def test_px4_refusals(tmp_path):
     """--px4 without a world, a world with no name, and a bad name all refuse."""
     out = run_tool('--out-dir', str(tmp_path / 'v'), '--px4')
     assert out.returncode != 0 and '--world' in out.stderr
+    # A world without --px4 would be ignored: say so instead.
+    out = run_tool('--out-dir', str(tmp_path / 'v'), '--world', 'harbour')
+    assert out.returncode != 0 and 'only used with --px4' in out.stderr
+    out = run_tool('--out-dir', str(tmp_path / 'v'), '--px4',
+                   '--world', str(tmp_path / 'no.world'))
+    assert out.returncode != 0 and 'cannot read' in out.stderr
     empty = tmp_path / 'empty.sdf'
     empty.write_text('<sdf version="1.12"/>')
     out = run_tool('--out-dir', str(tmp_path / 'v'), '--px4', '--world', str(empty))

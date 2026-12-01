@@ -55,9 +55,12 @@ topic above is still there.
 | `/world/<world>/model/<name>/link/base_link/sensor/navsat_sensor/navsat` | GPS, 30 Hz |
 
 These are the topics PX4 subscribes to, fixed in its code, and they are not
-bridged to ROS. The world's name is part of each, so a variant is generated
-for one world: `model://x500_with_px4` is for the world `x500_px4`, and for
-any other the generator takes it:
+bridged to ROS. The world's name and the instance's name are part of each,
+so a variant is generated for one world and one name.
+`model://x500_with_px4` is for the world `x500_px4` and the name `x500`:
+use it there, under its own name. Included under another `<name>`, PX4
+cannot hear its sensors and its motors still listen on `/x500/...`, with no
+error. For another world or name, generate one:
 
 ```bash
 ros2 run x500_gazebo configure_vehicle.py \
@@ -65,4 +68,5 @@ ros2 run x500_gazebo configure_vehicle.py \
   --px4 --world my_world.sdf --out-dir $HOME/my_x500
 ```
 
-`--world` takes a world's name or its SDF file.
+`--world` takes a world's name or its SDF file, and `--name` gives the
+instance a name of its own.
