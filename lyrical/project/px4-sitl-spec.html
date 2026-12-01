@@ -1,0 +1,437 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PX4 SITL spec &mdash; Holybro Models lyrical documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/honu.css?v=44af46ee" />
+
+  
+    <link rel="shortcut icon" href="../_static/honu-robotics-favicon.svg"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=46f74c5b"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="prev" title="Project" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Holybro Models
+              <img src="../_static/honu-robotics-white-logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/index.html">Getting started</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../getting-started/requirements.html">Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting-started/installation.html">Installation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/installation.html#from-source">From source</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/installation.html#from-ros-packages-debs">From ROS packages (debs)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../getting-started/first-simulation.html">First simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting-started/px4-setup.html">Set up PX4 SITL</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-setup.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-setup.html#what-gets-installed">What gets installed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-setup.html#get-the-sources">Get the sources</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-setup.html#the-python-environment">The Python environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-setup.html#turn-on-the-ros-2-link-for-lyrical">Turn on the ROS 2 link for Lyrical</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-setup.html#build">Build</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-setup.html#environment">Environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-setup.html#check-it">Check it</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-setup.html#troubleshooting">Troubleshooting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-setup.html#reference">Reference</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../getting-started/px4-setup.html#why-this-release">Why this release</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../getting-started/px4-setup.html#why-a-line-in-a-board-file">Why a line in a board file</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../vehicles/index.html">Vehicles</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../vehicles/x500/index.html">X500</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../vehicles/x500/running.html">Running the simulation</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/running.html#choosing-the-world">Choosing the world</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/running.html#in-rviz">In RViz</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../vehicles/x500/actuators.html">Actuators</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/actuators.html#available-actuators">Available actuators</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/actuators.html#actuators-ros-api">Actuators ROS API</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/actuators.html#gazebo-transport-api">Gazebo transport API</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../vehicles/x500/sensors.html">Sensors</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/sensors.html#available-sensors">Available sensors</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/sensors.html#sensors-ros-api">Sensors ROS API</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../vehicles/x500/sensors.html#flight-sensors">Flight sensors</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../vehicles/x500/sensors.html#gps">GPS</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../vehicles/x500/configuration.html">Configuration</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/configuration.html#payload">Payload</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../vehicles/x500/visual_asset_commission.html">Visual asset commission</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/visual_asset_commission.html#datums">Datums</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/visual_asset_commission.html#deviations-from-the-profile">Deviations from the profile</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../vehicles/x500/index.html#the-default-vehicle">The default vehicle</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/index.html">How to guides</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../how-to/index.html#change-the-loadout">Change the loadout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../how-to/index.html#generate-the-artifacts-yourself">Generate the artifacts yourself</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../how-to/index.html#several-vehicles">Several vehicles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../how-to/index.html#add-a-part">Add a part</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reference/index.html#config-schema">Config schema</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../reference/index.html#fitting-a-part">Fitting a part</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/index.html#ad-hoc-slots">Ad hoc slots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/index.html#errors">Errors</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/index.html#parts-catalog">Parts catalog</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/index.html#topics">Topics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/index.html#packages">Packages</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../design/index.html">Design</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../design/index.html#parts">Parts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../design/index.html#assembly">Assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../design/index.html#gazebo">Gazebo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../design/index.html#shared-machinery">Shared machinery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../design/index.html#assets">Assets</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Project</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="index.html#contributing">Contributing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#releases">Releases</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#specs">Specs</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">PX4 SITL spec</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#decisions">Decisions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#how-px4-meets-gazebo">How PX4 meets Gazebo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#phases">Phases</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#prerequisites-assumptions-and-constraints">Prerequisites, assumptions and constraints</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#phase-0-toolchain-and-a-setup-page">Phase 0: toolchain and a setup page</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#phase-1-the-px4-variant-of-the-model">Phase 1: the PX4 variant of the model</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#phase-2-world-parameters-first-flight">Phase 2: world, parameters, first flight</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#phase-3-a-mission-and-tuning">Phase 3: a mission, and tuning</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#phase-4-ros-2-several-vehicles-the-launch">Phase 4: ROS 2, several vehicles, the launch</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Holybro Models</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Project</a></li>
+      <li class="breadcrumb-item active">PX4 SITL spec</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/HonuRobotics/holybro_models/blob/lyrical/docs/project/px4-sitl-spec.md" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="px4-sitl-spec">
+<h1>PX4 SITL spec<a class="headerlink" href="#px4-sitl-spec" title="Link to this heading"></a></h1>
+<p>The plan for flying the X500 under PX4 in simulation, stated so each part
+can be verified. It follows the form of <code class="docutils literal notranslate"><span class="pre">bluerobotics_models</span></code>’
+<a class="reference external" href="https://honurobotics.github.io/bluerobotics_models/lyrical/developers/specs/SITL_SPEC.html">SITL spec</a>:
+the spec and the source are both editable, a pull request may change either
+or both, and the unit of work and review is a phase.</p>
+<section id="decisions">
+<h2>Decisions<a class="headerlink" href="#decisions" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>PX4, not ArduPilot.</strong> The X500’s motor interface, rotor order and motor
+constants are PX4’s, so PX4 flies the model as it is. ArduCopter would
+need a bridge between <code class="docutils literal notranslate"><span class="pre">ArduPilotPlugin</span></code>’s one <code class="docutils literal notranslate"><span class="pre">Double</span></code> per channel and
+<code class="docutils literal notranslate"><span class="pre">MulticopterMotorModel</span></code>’s <code class="docutils literal notranslate"><span class="pre">Actuators</span></code>, which nobody ships.</p></li>
+<li><p><strong>PX4 <code class="docutils literal notranslate"><span class="pre">v1.18.0</span></code></strong>, the first release that builds against Lyrical’s Gazebo.</p></li>
+<li><p><strong>No plugin of PX4’s in the model or the world.</strong> PX4’s own process
+connects to a simulation that is already running (<code class="docutils literal notranslate"><span class="pre">PX4_GZ_STANDALONE</span></code>).</p></li>
+<li><p><strong>The variant is additive.</strong> <code class="docutils literal notranslate"><span class="pre">px4:=true</span></code> adds sensors; it takes nothing
+from the default model, so the ROS 2 side is the same with and without.</p></li>
+<li><p><strong>Parameters live here</strong>, in <code class="docutils literal notranslate"><span class="pre">x500_gazebo/params/x500_px4.params</span></code>, not in
+an airframe file inside PX4’s tree.</p></li>
+</ul>
+</section>
+<section id="how-px4-meets-gazebo">
+<h2>How PX4 meets Gazebo<a class="headerlink" href="#how-px4-meets-gazebo" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>It publishes <code class="docutils literal notranslate"><span class="pre">gz.msgs.Actuators</span></code> on <code class="docutils literal notranslate"><span class="pre">/&lt;model&gt;/command/motor_speed</span></code>, which
+the X500’s four <code class="docutils literal notranslate"><span class="pre">MulticopterMotorModel</span></code> plugins already take.</p></li>
+<li><p>It reads four sensors from topics fixed in its code,
+<code class="docutils literal notranslate"><span class="pre">/world/&lt;world&gt;/model/&lt;model&gt;/link/base_link/sensor/&lt;s&gt;</span></code>, with <code class="docutils literal notranslate"><span class="pre">&lt;s&gt;</span></code>
+<code class="docutils literal notranslate"><span class="pre">imu_sensor/imu</span></code>, <code class="docutils literal notranslate"><span class="pre">air_pressure_sensor/air_pressure</span></code>,
+<code class="docutils literal notranslate"><span class="pre">magnetometer_sensor/magnetometer</span></code> and <code class="docutils literal notranslate"><span class="pre">navsat_sensor/navsat</span></code>, and the
+world’s <code class="docutils literal notranslate"><span class="pre">clock</span></code> and <code class="docutils literal notranslate"><span class="pre">pose/info</span></code>.</p></li>
+</ul>
+</section>
+<section id="phases">
+<h2>Phases<a class="headerlink" href="#phases" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Phase</p></th>
+<th class="head"><p>Deliverable</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>Toolchain and a setup page</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>The PX4 variant of the model</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>World, parameters, first flight</p></td>
+</tr>
+<tr class="row-odd"><td><p>3</p></td>
+<td><p>A mission, and tuning</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>ROS 2, several vehicles, the launch</p></td>
+</tr>
+</tbody>
+</table>
+<p>Each phase states an objective and how it is verified: <strong>automated</strong> is
+what CI runs unattended, with no autopilot installed; <strong>human</strong> is a page
+to follow, with what must happen at each step.</p>
+<section id="prerequisites-assumptions-and-constraints">
+<h3>Prerequisites, assumptions and constraints<a class="headerlink" href="#prerequisites-assumptions-and-constraints" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>PX4 is built from source into <code class="docutils literal notranslate"><span class="pre">thirdparty/</span></code>, not installed from apt and
+not resolved by rosdep.</p></li>
+<li><p>CI does not install or run an autopilot. Rosdep keys and packaging for it
+are out of scope.</p></li>
+<li><p>Out of scope: the gimbal and the companion computer under PX4, wind,
+ArduPilot.</p></li>
+</ul>
+</section>
+<section id="phase-0-toolchain-and-a-setup-page">
+<h3>Phase 0: toolchain and a setup page<a class="headerlink" href="#phase-0-toolchain-and-a-setup-page" title="Link to this heading"></a></h3>
+<p><strong>Objective:</strong> PX4 building against Lyrical’s Gazebo, and the page that
+says how, written alongside the work.</p>
+<p><em>Verified by (human)</em> the procedure in
+<a class="reference internal" href="../getting-started/px4-setup.html"><span class="std std-doc">Set up PX4 SITL</span></a>, ending with a <code class="docutils literal notranslate"><span class="pre">px4</span></code>
+binary that prints its usage.</p>
+</section>
+<section id="phase-1-the-px4-variant-of-the-model">
+<h3>Phase 1: the PX4 variant of the model<a class="headerlink" href="#phase-1-the-px4-variant-of-the-model" title="Link to this heading"></a></h3>
+<p><strong>Objective:</strong> a model PX4 can read, from the same source as the default
+one, without changing the default one.</p>
+<p><code class="docutils literal notranslate"><span class="pre">px4:=true</span></code> on <code class="docutils literal notranslate"><span class="pre">x500_gazebo/model.sdf.xacro</span></code> adds a massless link with the
+four flight sensors again, each on the topic PX4 subscribes to.</p>
+<ul class="simple">
+<li><p><strong>Every topic is written out in full.</strong> PX4 expects
+<code class="docutils literal notranslate"><span class="pre">.../link/base_link/sensor/...</span></code>, and a sensor left on its default topic
+would carry the name of the link it is on, the massless one. So each of
+the four has an explicit <code class="docutils literal notranslate"><span class="pre">&lt;topic&gt;</span></code>, and nothing may rely on the default.
+The topic carries the world’s name, so the variant takes <code class="docutils literal notranslate"><span class="pre">px4_world:=</span></code>
+too.</p></li>
+<li><p><strong>The second set is deliberate.</strong> The variant runs a second IMU at
+250 Hz, and a second barometer, magnetometer and NavSat, each with its
+own noise, beside the ones ROS 2 reads. That is what keeps the variant
+additive; they are not to be merged with the first set.</p></li>
+<li><p><strong>The sensors carry noise.</strong> PX4 takes a sensor whose value never changes
+for a dead one and will not arm.</p></li>
+<li><p><strong>The model’s name in the world must be its <code class="docutils literal notranslate"><span class="pre">topic_namespace</span></code>.</strong> PX4
+builds the sensor topics and <code class="docutils literal notranslate"><span class="pre">/&lt;model&gt;/command/motor_speed</span></code> from the
+model’s name, and the <code class="docutils literal notranslate"><span class="pre">MulticopterMotorModel</span></code> plugins listen under
+<code class="docutils literal notranslate"><span class="pre">robotNamespace</span></code>, which is <code class="docutils literal notranslate"><span class="pre">topic_namespace</span></code>. The generated model is
+named after <code class="docutils literal notranslate"><span class="pre">topic_namespace</span></code>, so the two agree as generated. Including
+it under another <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code> breaks that with no error: PX4’s motor commands
+go nowhere.</p></li>
+<li><p>A second model, <code class="docutils literal notranslate"><span class="pre">model://x500_with_px4</span></code>, is installed for the world
+<code class="docutils literal notranslate"><span class="pre">x500_px4</span></code> and the name <code class="docutils literal notranslate"><span class="pre">x500</span></code>, both fixed when it is built. It is meant
+for that world only; for another world or name, generate the model with
+<code class="docutils literal notranslate"><span class="pre">configure_vehicle.py</span></code>.</p></li>
+</ul>
+<p><em>Verified by (automated):</em> the default model has no trace of the variant;
+the variant has the four sensors on exactly PX4’s topics for a given world
+and instance, each with noise; the model’s name, the motors’
+<code class="docutils literal notranslate"><span class="pre">robotNamespace</span></code> and the name in those topics are the same, so the motors’
+topic is <code class="docutils literal notranslate"><span class="pre">/&lt;name&gt;/command/motor_speed</span></code>; the installed model matches a fresh
+expansion.</p>
+</section>
+<section id="phase-2-world-parameters-first-flight">
+<h3>Phase 2: world, parameters, first flight<a class="headerlink" href="#phase-2-world-parameters-first-flight" title="Link to this heading"></a></h3>
+<p><strong>Objective:</strong> the X500 taking off, holding and landing under PX4, by a
+page a reviewer can follow.</p>
+<p><code class="docutils literal notranslate"><span class="pre">worlds/x500_px4.sdf</span></code> has the variant in it. <code class="docutils literal notranslate"><span class="pre">params/x500_px4.params</span></code>
+holds what differs from PX4’s own X500 airframe. <code class="docutils literal notranslate"><span class="pre">px4_sitl.py</span></code> starts PX4
+attached to the model with those parameters, all through PX4’s
+environment:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">PX4_SYS_AUTOSTART=4001</span></code> selects PX4’s stock airframe, <code class="docutils literal notranslate"><span class="pre">gz_x500</span></code>, whose
+defaults are the base.</p></li>
+<li><p>Each line of the parameters file becomes <code class="docutils literal notranslate"><span class="pre">PX4_PARAM_&lt;NAME&gt;=&lt;value&gt;</span></code>.
+PX4’s SITL startup script sets every such variable with <code class="docutils literal notranslate"><span class="pre">param</span> <span class="pre">set</span></code>,
+after it has loaded the airframe, so the file overrides the airframe.
+No file is written into PX4’s tree.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PX4_GZ_STANDALONE=1</span></code>, <code class="docutils literal notranslate"><span class="pre">PX4_GZ_WORLD</span></code> and <code class="docutils literal notranslate"><span class="pre">PX4_GZ_MODEL_NAME</span></code> attach PX4
+to the model in the running simulation.</p></li>
+</ul>
+<p><em>Verified by (automated):</em> the world loads and the four PX4 topics carry
+data; the parameters file agrees with the rotor positions of the model;
+<code class="docutils literal notranslate"><span class="pre">px4_sitl.py</span></code> builds the environment PX4 needs. <em>(human):</em>
+<em>Fly the X500 with PX4</em>.</p>
+</section>
+<section id="phase-3-a-mission-and-tuning">
+<h3>Phase 3: a mission, and tuning<a class="headerlink" href="#phase-3-a-mission-and-tuning" title="Link to this heading"></a></h3>
+<p><strong>Objective:</strong> a waypoint mission flown and landed, from a ground station
+and from a script, and the vehicle’s parameters adjusted where the model
+differs from PX4’s.</p>
+<p><em>Verified by (automated):</em> the shipped mission stays above the ground and
+inside the world. <em>(human):</em> <em>Fly a mission</em>.</p>
+</section>
+<section id="phase-4-ros-2-several-vehicles-the-launch">
+<h3>Phase 4: ROS 2, several vehicles, the launch<a class="headerlink" href="#phase-4-ros-2-several-vehicles-the-launch" title="Link to this heading"></a></h3>
+<p><strong>Objective:</strong> PX4’s state in ROS 2; two X500 in one world, each with its
+PX4; and <code class="docutils literal notranslate"><span class="pre">px4:=true</span></code> on <code class="docutils literal notranslate"><span class="pre">sim.launch.xml</span></code>, so the usual entry point (the
+bridge, RViz, loadouts) works with the variant.</p>
+<p><em>Verified by (automated):</em> the launch with <code class="docutils literal notranslate"><span class="pre">px4:=true</span></code> spawns a model whose
+PX4 topics are those of its world and name. <em>(human):</em>
+<em>PX4 from ROS 2</em> and
+<em>Several vehicles</em>.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="Project" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Honu Robotics.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  
+<div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    <span class="fa fa-book"> Other Versions</span>
+    v: lyrical
+    <span class="fa fa-caret-down"></span>
+  </span>
+  <div class="rst-other-versions">
+    <dl id="honu-version-list">
+      <dt>Distributions</dt>
+      <dd><a href="/holybro_models/lyrical/" data-version="lyrical">Lyrical</a></dd>
+    </dl>
+  </div>
+</div>
+<script>
+  (function () {
+    var current = "lyrical";
+    var base = "/holybro_models/";
+
+    /* Keep the reader on the same page when switching versions; the
+       version root href stays as the fallback for pages a version lacks. */
+    function wire() {
+      document.querySelectorAll('.rst-other-versions a[data-version]').forEach(function (a) {
+        var target = a.getAttribute('data-version');
+        var path = window.location.pathname;
+        if (target !== current && path.indexOf('/' + current + '/') !== -1) {
+          a.href = path.replace('/' + current + '/', '/' + target + '/');
+        }
+      });
+    }
+
+    if (!window.fetch) { wire(); return; }
+
+    /* The deploy tool maintains versions.json at the site root; reading it
+       at runtime lets builds published before a new distribution existed
+       still offer it in the flyout. Offline or local preview builds fall
+       back to the build time list rendered above. */
+    fetch(base + 'versions.json', {cache: 'no-cache'}).then(function (response) {
+      if (!response.ok) { throw new Error(response.status); }
+      return response.json();
+    }).then(function (entries) {
+      var list = document.getElementById('honu-version-list');
+      if (!list || !entries.length) { return; }
+      list.querySelectorAll('dd').forEach(function (dd) { dd.remove(); });
+      entries.forEach(function (entry) {
+        var a = document.createElement('a');
+        a.href = entry.url;
+        a.setAttribute('data-version', entry.name);
+        a.textContent = entry.name.charAt(0).toUpperCase() + entry.name.slice(1);
+        var dd = document.createElement('dd');
+        dd.appendChild(a);
+        list.appendChild(dd);
+      });
+    }).catch(function () {}).finally(wire);
+  })();
+</script><script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
