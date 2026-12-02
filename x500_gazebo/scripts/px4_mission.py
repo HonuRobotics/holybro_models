@@ -55,7 +55,8 @@ def read_plan(path):
 
     Each has command, frame, params (four numbers, NaN where the plan has
     null: PX4 refuses an item whose unused parameters are not NaN), lat and
-    lon in degrees and alt in metres. Only simple items are understood.
+    lon in degrees and alt in metres. Only simple items are understood, and
+    only ones the vehicle goes on from by itself (autoContinue).
     """
     try:
         plan = json.loads(pathlib.Path(path).read_text())
@@ -73,6 +74,11 @@ def read_plan(path):
         numbers = [math.nan if p is None else float(p) for p in params]
         if any(math.isnan(v) for v in numbers[4:]):
             sys.exit(f'{path}: item {number} has no position')
+        # Every item is sent to PX4 as one it goes on from; a plan that stops
+        # at one would be flown straight through, so it is not flown at all.
+        if not entry.get('autoContinue', True):
+            sys.exit(f'{path}: item {number} has autoContinue false; a mission '
+                     'with a stop in it is not supported')
         items.append({'command': int(entry['command']),
                       'frame': int(entry.get('frame', MAV_FRAME_GLOBAL_RELATIVE_ALT)),
                       'params': numbers[:4], 'lat': numbers[4], 'lon': numbers[5],
@@ -90,18 +96,44 @@ def metres_from(origin, lat, lon):
     return north, east
 
 
+def from_autopilot(msg, link):
+    """
+    Return whether a message comes from the autopilot the link talks to.
+
+    Its system is not enough: a camera, a gimbal or a forwarded link on the
+    same system send heartbeats too, never armed, and one of those must not
+    be taken for the vehicle having disarmed.
+    """
+    return (msg.get_srcSystem(), msg.get_srcComponent()) == \
+        (link.target_system, link.target_component)
+
+
 def connect(instance, timeout):
-    """Return a MAVLink connection to a PX4 instance, after its heartbeat."""
+    """Return a MAVLink connection to a PX4 instance, after its autopilot's heartbeat."""
     try:
         from pymavlink import mavutil
     except ImportError:
         sys.exit('pymavlink is not installed: source the PX4 environment '
                  '(docs getting-started/px4-setup) or `pip install pymavlink`')
     link = mavutil.mavlink_connection(f'udpin:127.0.0.1:{ONBOARD_PORT + instance}')
-    if link.wait_heartbeat(timeout=timeout) is None:
-        sys.exit(f'no PX4 heard on UDP port {ONBOARD_PORT + instance} in {timeout:.0f} s: '
-                 'is px4_sitl.py running with this --instance?')
-    return link, mavutil.mavlink
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        beat = link.wait_heartbeat(timeout=max(0.1, deadline - time.time()))
+        # Whoever else is heard on the port is not who to talk to.
+        if beat is not None and beat.autopilot != mavutil.mavlink.MAV_AUTOPILOT_INVALID:
+            link.target_system = beat.get_srcSystem()
+            link.target_component = beat.get_srcComponent()
+            return link, mavutil.mavlink
+    sys.exit(f'no PX4 heard on UDP port {ONBOARD_PORT + instance} in {timeout:.0f} s: '
+             'is px4_sitl.py running with this --instance?')
+
+
+def item_asked_for(items, seq):
+    """Return the item PX4 asks for by its number, from 0; exit if there is none."""
+    if not 0 <= seq < len(items):
+        sys.exit(f'PX4 asked for item {seq + 1} of a mission of {len(items)}: '
+                 'an earlier upload may have been left half done; start PX4 again')
+    return items[seq]
 
 
 def upload(link, mav, items, timeout):
@@ -120,10 +152,12 @@ def upload(link, mav, items, timeout):
             # Back to the first item. PX4 keeps a mission and how far it got
             # across restarts, and takes the same one uploaded again for the
             # one it already finished: armed, it reports "Mission finished"
-            # and never leaves the ground.
+            # and never leaves the ground. MAVLink has a command in place of
+            # this message, MAV_CMD_DO_SET_MISSION_CURRENT; PX4 v1.18.0 does
+            # not take it, so the message it is.
             link.mav.mission_set_current_send(link.target_system, link.target_component, 0)
             return
-        item = items[msg.seq]
+        item = item_asked_for(items, msg.seq)
         common = (link.target_system, link.target_component, msg.seq, item['frame'],
                   item['command'], 0, 1, *item['params'])
         if msg.get_type() == 'MISSION_REQUEST_INT':
@@ -197,7 +231,7 @@ def fly(link, mav, count, timeout):
                 last_print = time.time()
                 print(f'  {time.time() - start:4.0f} s  north {msg.x:6.1f}  east {msg.y:6.1f}'
                       f'  up {-msg.z:5.1f}')
-        elif msg.get_srcSystem() == link.target_system and \
+        elif from_autopilot(msg, link) and \
                 not msg.base_mode & mav.MAV_MODE_FLAG_SAFETY_ARMED:
             if flown:
                 landed = True

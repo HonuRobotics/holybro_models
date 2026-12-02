@@ -138,6 +138,42 @@ def test_plans_that_cannot_be_flown_are_refused(tmp_path):
     assert 'no position' in refusal(
         '{"mission": {"items": [{"type": "SimpleItem", "command": 16, '
         '"params": [0, 0, 0, null, null, null, 5]}]}}')
+    assert 'autoContinue false' in refusal(
+        '{"mission": {"items": [{"type": "SimpleItem", "command": 16, '
+        '"autoContinue": false, "params": [0, 0, 0, null, 47.0, 8.0, 5]}]}}')
     with pytest.raises(SystemExit) as stop:
         px4_mission.read_plan(tmp_path / 'missing.plan')
     assert 'cannot read a mission' in str(stop.value)
+
+
+def test_an_item_px4_asks_for_past_the_end_is_refused():
+    """PX4 asks for items by number; one the mission does not have is said, not raised."""
+    items = px4_mission.read_plan(PLAN)
+    assert px4_mission.item_asked_for(items, 0) is items[0]
+    assert px4_mission.item_asked_for(items, len(items) - 1) is items[-1]
+    for seq in (len(items), len(items) + 3, -1):
+        with pytest.raises(SystemExit) as stop:
+            px4_mission.item_asked_for(items, seq)
+        assert f'of a mission of {len(items)}' in str(stop.value)
+
+
+class Sender:
+    """A MAVLink message, or a link's target, as far as who it is goes."""
+
+    def __init__(self, system, component):
+        self.target_system, self.target_component = system, component
+
+    def get_srcSystem(self):  # noqa: N802 pymavlink's name
+        return self.target_system
+
+    def get_srcComponent(self):  # noqa: N802 pymavlink's name
+        return self.target_component
+
+
+def test_only_the_autopilot_says_the_vehicle_disarmed():
+    """A heartbeat of another component of the vehicle's system is not the autopilot's."""
+    link = Sender(1, 1)
+    assert px4_mission.from_autopilot(Sender(1, 1), link)
+    assert not px4_mission.from_autopilot(Sender(1, 100), link), 'a camera'
+    assert not px4_mission.from_autopilot(Sender(1, 154), link), 'a gimbal'
+    assert not px4_mission.from_autopilot(Sender(2, 1), link), 'another vehicle'

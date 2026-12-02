@@ -78,7 +78,9 @@ The pages here were tried without QGroundControl, with the commands above.
 ## Things to know
 
 - **Start Gazebo first.** PX4 attaches to a model that is already there.
-  Started alone it waits, printing `Waiting for Gazebo world...`.
+  Started alone it waits, printing `Waiting for Gazebo world...` once a
+  second, and after 30 seconds it gives up with `Timed out waiting for
+  Gazebo world` and exits. Start it again once Gazebo runs.
 - **PX4 remembers parameters between runs**, in
   `build/px4_sitl_default/rootfs/<instance>/` of its checkout. The ones in
   this package's parameters file are given again at every start, so they
@@ -101,13 +103,20 @@ and not to start one:
 | `--params` | the parameters file; this package's by default |
 | `--param NAME=VALUE` | one more parameter, over the file; may be repeated |
 | `--px4-dir` | the PX4 checkout; `$PX4_DIR` by default |
-| `--daemon` | no prompt; send commands with `$PX4_DIR/build/px4_sitl_default/bin/px4-commander` and the other `px4-*` programs |
+| `--daemon` | no prompt; send commands with `$PX4_DIR/build/px4_sitl_default/bin/px4-commander` and the other `px4-*` programs. PX4 still runs in the foreground of its shell: add `&` to have the shell back |
 | `--print-env` | print the environment PX4 would get, and stop |
 
 The airframe is PX4's own simulated X500 (`4001_gz_x500`). What this model
 needs different is in `x500_gazebo/params/x500_px4.params`: where its
 rotors are, and two settings so the first flight needs no ground station
 and no remote control.
+
+It also gives PX4 `GZ_IP=127.0.0.1`, unless `GZ_IP` is already set: Gazebo
+is on this computer. On a computer with several network interfaces, Docker's
+bridges for one, Gazebo's transport otherwise has several to choose from,
+and PX4 misses one sensor or another and never arms. With Gazebo on another
+computer, set `GZ_IP` yourself in both, each to its own address on the
+network they share; yours is kept.
 
 ## Troubleshooting
 
@@ -117,9 +126,16 @@ fails with `commander check`.
 - `No connection to the GCS`: a parameters file of yours without
   `NAV_DLL_ACT 0`, or a value saved from another run. Open QGroundControl,
   or `param set NAV_DLL_ACT 0`.
+- `No valid data from Gyro 0`, `No valid data from Accel 0`,
+  `barometer 0 missing`, `Found 0 compass (required: 1)`: a sensor does
+  not reach PX4. If it is another one on every run, Gazebo's transport is
+  picking a network interface on a computer with several: `px4_sitl.py`
+  sets `GZ_IP=127.0.0.1` for PX4 against that; check that the shell did not
+  have another `GZ_IP`, and set the same in Gazebo's shell if it persists.
+  If it is all four on every run, see `never published` below.
 - `Gyro #0 fail: STALE!`, `BARO #0 failed: STALE!`: PX4 gets the same
-  sample again and again and takes the sensor for dead. The model is not
-  the PX4 variant, or its sensors lost their noise.
+  sample again and again and takes the sensor for dead. The model's PX4
+  sensors lost their noise.
 
 **PX4 starts, and `listener sensor_gyro` says `never published`**: PX4 is
 listening to topics nobody publishes. The world's name and the model's
@@ -128,8 +144,9 @@ model: ...`) against `gz topic -l | grep base_link/sensor`. A model
 generated for one world does not work in a world of another name
 ([the PX4 variant](../vehicles/x500/sensors.md#the-px4-variant)).
 
-**`Waiting for Gazebo world...` and nothing else**: Gazebo is not running,
-or the two shells do not share `GZ_PARTITION`.
+**`Waiting for Gazebo world...`, then `Timed out waiting for Gazebo
+world`**: Gazebo is not running, or the two shells do not share
+`GZ_PARTITION`.
 
 **It takes off and flips, or spins**: the rotor order, spin or positions
 PX4 has do not match the model. Compare `param show CA_ROTOR*` with

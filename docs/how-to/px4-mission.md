@@ -74,7 +74,9 @@ world's origin is latitude 47.397971, longitude 8.546164 (Zurich, PX4's
 default); the ground plane reaches 100 m from it each way.
 
 The script flies simple items: takeoff, waypoints, land. Survey patterns
-and other complex items it refuses, saying which.
+and other complex items it refuses, saying which, and so it does a plan
+with an item the vehicle is to stop at (`autoContinue` false): it flies a
+mission to the ground without anyone to tell it to go on.
 
 ## Things to know
 

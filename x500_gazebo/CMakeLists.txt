@@ -68,9 +68,9 @@ install(FILES model.config DESTINATION share/${PROJECT_NAME}/models/x500)
 
 # The PX4 flavoured model: the SAME model.sdf.xacro expanded with px4:=true,
 # which adds the flight sensors again on the topics PX4 subscribes to. Those
-# topics carry the world's name, so this copy is for the world of
-# worlds/x500_px4.sdf; the launch generates one for whatever world and
-# instance it spawns into. A second model rather than a wrapper because
+# topics carry the world's name and the instance's, so this copy is for the
+# world x500_px4 and the name x500; configure_vehicle.py --px4 --world
+# generates one for any other. A second model rather than a wrapper because
 # <include merge="true"> does not nest and the composed model already merge
 # includes its URDF, which it takes from model://x500.
 set(px4_sdf ${CMAKE_CURRENT_BINARY_DIR}/px4/model.sdf)
@@ -93,6 +93,8 @@ install(PROGRAMS
   scripts/px4_sitl.py
   scripts/px4_mission.py
   DESTINATION lib/${PROJECT_NAME})
+# Not a tool: the two above import it from beside them.
+install(FILES scripts/x500_names.py DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)

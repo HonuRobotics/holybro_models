@@ -13,6 +13,7 @@
 # limitations under the License.
 """PX4 SITL: the parameters file against the model, and px4_sitl.py's environment."""
 
+import os
 from pathlib import Path
 import subprocess
 import xml.etree.ElementTree as ET
@@ -131,7 +132,18 @@ def test_environment_for_the_default_vehicle():
     assert env['PX4_SYS_AUTOSTART'] == '4001'
     for name, value in params().items():
         assert float(env[f'PX4_PARAM_{name}']) == value
-    assert len(env) == 4 + len(params())
+    assert len(env) == 5 + len(params())
+
+
+def test_gz_ip_is_this_computer_unless_set():
+    """PX4 is told Gazebo is on this computer; a GZ_IP already set is kept."""
+    without = {k: v for k, v in os.environ.items() if k != 'GZ_IP'}
+    out = run_tool('--print-env', env=without)
+    assert out.returncode == 0, out.stderr
+    assert exports(out.stdout)['GZ_IP'] == '127.0.0.1'
+    out = run_tool('--print-env', env=dict(without, GZ_IP='192.168.7.2'))
+    assert out.returncode == 0, out.stderr
+    assert exports(out.stdout)['GZ_IP'] == '192.168.7.2'
 
 
 def test_environment_for_another_vehicle(tmp_path):
@@ -147,6 +159,12 @@ def test_environment_for_another_vehicle(tmp_path):
     env = exports(out.stdout)
     assert env['PX4_GZ_WORLD'] == 'harbour'
     assert env['PX4_GZ_MODEL_NAME'] == 'uav_a'
+    # The same rule as configure_vehicle.py: a .world file is a world's file.
+    world = tmp_path / 'w.world'
+    world.write_text('<sdf version="1.12"><world name="quay"/></sdf>')
+    out = run_tool('--print-env', '--world', str(world))
+    assert out.returncode == 0, out.stderr
+    assert exports(out.stdout)['PX4_GZ_WORLD'] == 'quay'
     assert {k: v for k, v in env.items() if k.startswith('PX4_PARAM_')} == {
         'PX4_PARAM_MPC_XY_CRUISE': '3', 'PX4_PARAM_NAV_DLL_ACT': '0',
         'PX4_PARAM_MIS_TAKEOFF_ALT': '4.5'}

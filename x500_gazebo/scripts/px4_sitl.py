@@ -21,8 +21,9 @@ PX4's own program connects to the simulation; this only tells it where:
     ros2 run x500_gazebo px4_sitl.py --world harbour --name uav_a --instance 1
 
 It builds PX4's environment (the world and model to attach to, the airframe,
-and every parameter of the parameters file as PX4_PARAM_<NAME>) and replaces
-itself with `px4`, whose prompt you are left at. PX4 is looked for in
+every parameter of the parameters file as PX4_PARAM_<NAME>, and GZ_IP set to
+this computer unless you set it) and replaces itself with `px4`, whose prompt
+you are left at. PX4 is looked for in
 --px4-dir or $PX4_DIR; see docs getting-started/px4-setup.
 
 --print-env prints that environment, one `export` a line, and stops: for a
@@ -34,32 +35,14 @@ import os
 import pathlib
 import re
 import sys
-import xml.etree.ElementTree as ET
 
 from ament_index_python.packages import get_package_share_directory
+from x500_names import NAME, world_name
 
 # PX4's simulated X500: the airframe whose defaults the parameters file adds to.
 AIRFRAME = '4001'
 
-NAME = re.compile(r'^[A-Za-z][A-Za-z0-9_]*$')
-WORLD = re.compile(r'^[A-Za-z0-9_]+$')
 PARAM = re.compile(r'^[A-Z][A-Z0-9_]*$')
-
-
-def world_name(world):
-    """Return a world's name, given the name or the path of its SDF file."""
-    path = pathlib.Path(world)
-    if path.suffix == '.sdf':
-        try:
-            found = ET.parse(path).getroot().find('world')
-        except (OSError, ET.ParseError) as error:
-            sys.exit(f'cannot read the world {world!r}: {error}')
-        if found is None or not found.get('name'):
-            sys.exit(f'no <world name="..."> in {world!r}')
-        world = found.get('name')
-    if not WORLD.match(world):
-        sys.exit(f'invalid world name {world!r}: letters, digits and underscores')
-    return world
 
 
 def read_params(path):
@@ -98,6 +81,10 @@ def px4_env(world, name, params):
         'PX4_GZ_WORLD': world,
         'PX4_GZ_MODEL_NAME': name,
         'PX4_SYS_AUTOSTART': AIRFRAME,
+        # Gazebo on this computer, unless told otherwise. Left to itself on a
+        # computer with several network interfaces (Docker's bridges are
+        # enough), PX4 loses one sensor or another and never arms.
+        'GZ_IP': os.environ.get('GZ_IP', '127.0.0.1'),
     }
     env.update({f'PX4_PARAM_{key}': value for key, value in params.items()})
     return env
@@ -132,7 +119,8 @@ def main(argv=None):
     ap.add_argument('--px4-dir', default=os.environ.get('PX4_DIR'),
                     help='the PX4 checkout (default: $PX4_DIR)')
     ap.add_argument('--daemon', action='store_true',
-                    help='no PX4 prompt: run in the background of this shell')
+                    help='no PX4 prompt; commands go through the px4-* clients. '
+                         'PX4 still runs in the foreground of this shell')
     ap.add_argument('--print-env', action='store_true',
                     help='print the environment PX4 would get, and stop')
     args = ap.parse_args(argv)
