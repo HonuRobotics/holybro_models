@@ -22,6 +22,7 @@ import xml.etree.ElementTree as ET
 from ament_index_python.packages import (get_package_prefix,
                                          get_package_share_directory)
 from holybro_parts import assembly
+import pytest
 import yaml
 
 GZ_SHARE = Path(get_package_share_directory('x500_gazebo'))
@@ -324,7 +325,12 @@ def test_px4_sensors_have_noise():
 
 
 def test_px4_sensors_match_the_flight_sensors():
-    """The second set has the rate and the noise of the first, element for element."""
+    """
+    The second set has the rate and the noise of the first, element for element.
+
+    But for the magnetometer's unit: PX4 reads gauss, a ROS MagneticField is
+    in tesla, so the same noise is 10000 times smaller in the first set.
+    """
     root, _ = xacro(MODEL_XACRO, default_config(), 'px4:=true')
     flight = [li for li in root.iter('link') if li.get('name') == 'flight_sensors'][0]
     first = {s.get('name'): s for s in flight.findall('sensor')}
@@ -334,6 +340,11 @@ def test_px4_sensors_match_the_flight_sensors():
         kind = first[ours].get('type')
         assert second[theirs].get('type') == kind
         assert first[ours].findtext('update_rate') == second[theirs].findtext('update_rate')
+        if kind == 'magnetometer':
+            tesla = [float(e.text) for e in first[ours].iter('stddev')]
+            gauss = [float(e.text) for e in second[theirs].iter('stddev')]
+            assert len(tesla) == 3 and gauss == pytest.approx([1e4 * v for v in tesla])
+            continue
         assert ET.canonicalize(ET.tostring(first[ours].find(kind)), strip_text=True) == \
             ET.canonicalize(ET.tostring(second[theirs].find(kind)), strip_text=True)
 

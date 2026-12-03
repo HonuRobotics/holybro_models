@@ -54,6 +54,10 @@ PART_TOPICS = {
     'gps_mast': [
         ('fix', 'sensor_msgs/msg/NavSatFix', 'gz.msgs.NavSat', 'GZ_TO_ROS'),
     ],
+    'gimbal_camera': [
+        ('image', 'sensor_msgs/msg/Image', 'gz.msgs.Image', 'GZ_TO_ROS'),
+        ('camera_info', 'sensor_msgs/msg/CameraInfo', 'gz.msgs.CameraInfo', 'GZ_TO_ROS'),
+    ],
 }
 
 
