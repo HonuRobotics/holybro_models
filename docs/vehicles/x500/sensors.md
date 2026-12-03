@@ -41,6 +41,9 @@ straight down; the gimbal's axes are not driven.
 | `/<name>/gimbal/image` | 1280x720 at 30 Hz, 81 degrees across, in `<name>/gimbal_lens` (+x along the view) | [sensor_msgs/msg/Image](https://docs.ros.org/en/rolling/p/sensor_msgs/interfaces/msg/Image.html) |
 | `/<name>/gimbal/camera_info` | Camera intrinsics | [sensor_msgs/msg/CameraInfo](https://docs.ros.org/en/rolling/p/sensor_msgs/interfaces/msg/CameraInfo.html) |
 
+The world needs `gz-sim-sensors-system` and a GPU for the camera; the worlds
+here run it, and it stays idle while no camera is fitted.
+
 `<name>` is the instance name, `x500` for the default instance, or
 whatever the quad was spawned as ([Several vehicles](../../how-to/index.md#several-vehicles)).
 A part topic follows the part's own name (`gps` above), so a part renamed
