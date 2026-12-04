@@ -138,7 +138,8 @@ sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --console --map -w \
   --add-param-file=$D/copter.parm --add-param-file=$D/gazebo-iris.parm
 ```
 
-Wait for `EKF3 IMU0 is using GPS` in the console, then at the prompt:
+Wait for `EKF3 IMU0 origin set` in the console, about 25 s, and ten
+seconds more. Then at the prompt:
 
 ```
 mode guided
@@ -146,12 +147,16 @@ arm throttle
 takeoff 5
 ```
 
-The Iris climbs to 5 m and holds there. `mode land` brings it down.
+`arm throttle` answers `ARMED`, and the Iris climbs to 5 m and holds there.
+`mode land` brings it down, and it ends with `DISARMED`.
+
+If `arm throttle` answers with a reason instead, such as `Arm: Gyros
+inconsistent`, it was too early: wait a few seconds and type it again.
 
 ## Troubleshooting
 
-**`Could NOT find gz-sim8` building the plugin**: `GZ_VERSION` is not
-`jetty` in that shell.
+**`Could not find a package configuration file provided by "gz-sim8"`
+building the plugin**: `GZ_VERSION` is not `jetty` in that shell.
 
 **`gstreamer-1.0` not found building the plugin**: its camera plugin needs
 GStreamer's development packages, whether or not you use it:
