@@ -4,6 +4,7 @@ Changelog for package x500_gazebo
 
 Forthcoming
 -----------
+* An ArduPilot SITL variant of the model: ardupilot:=true on model.sdf.xacro adds an IMU for the autopilot, the ArduPilotPlugin and x500-motor-command-bridge-system, which joins its channels into the motors' command; model://x500_with_ardupilot; the world x500_ardupilot.sdf; configure_vehicle.py --ardupilot. One autopilot a model: with px4:=true it is an error.
 * PX4 SITL: a mission, missions/x500_square.plan, and px4_mission.py, which uploads a QGroundControl plan over MAVLink and flies it.
 * PX4 SITL: the world x500_px4.sdf, params/x500_px4.params and px4_sitl.py, which starts PX4 on a model in a running Gazebo.
 * A PX4 SITL variant of the model: px4:=true on model.sdf.xacro adds the flight sensors again on the topics PX4 reads; model://x500_with_px4; configure_vehicle.py --px4 --world.

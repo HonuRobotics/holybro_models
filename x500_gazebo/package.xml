@@ -18,6 +18,12 @@
   <buildtool_depend>ament_cmake</buildtool_depend>
   <buildtool_depend>xacro</buildtool_depend>
   <!-- build/test-time: scripts/generate_bridge_config.py emits the bridge yaml -->
+  <!-- The motor command bridge of the ArduPilot variant: a gz-sim system. -->
+  <depend>gz_sim_vendor</depend>
+  <depend>gz_plugin_vendor</depend>
+  <depend>gz_transport_vendor</depend>
+  <depend>gz_msgs_vendor</depend>
+
   <depend>python3-yaml</depend>
 
   <!-- build-time too: model.sdf.xacro reads x500_description via $(find) -->

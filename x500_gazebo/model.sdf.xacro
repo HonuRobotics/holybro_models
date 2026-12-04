@@ -35,6 +35,20 @@
   <xacro:arg name="px4_world" default="x500_px4"/>
   <xacro:property name="px4" value="${'$(arg px4)'.lower() == 'true'}"/>
 
+  <!-- ArduPilot SITL. False generates the model this repository has always
+       generated; true adds an IMU for the autopilot, the ArduPilotPlugin
+       and a bridge from its channels to the motors, so ArduCopter can fly
+       the quad. A third model from this one source:
+       model://x500_with_ardupilot. See docs vehicles/x500/sensors.
+
+       One autopilot a model: PX4 and ArduPilot would both command the same
+       four motors, so asking for both is an error. -->
+  <xacro:arg name="ardupilot" default="false"/>
+  <xacro:property name="ardupilot" value="${'$(arg ardupilot)'.lower() == 'true'}"/>
+  <xacro:if value="${px4 and ardupilot}">
+    <xacro:assembly_fail message="px4:=true and ardupilot:=true: a model flies under one autopilot; generate one model for each"/>
+  </xacro:if>
+
   <!-- Topic namespace: every part topic is /<topic_namespace>/<part name>/...
        on both sides (a GPS part's /fix). Per part, `gz_topic` / `topic`
        override the gz side base, under the namespace unless they start with
@@ -82,6 +96,42 @@
       <rotorVelocitySlowdownSim>${drive['velocity_slowdown_sim']}</rotorVelocitySlowdownSim>
       <motorType>velocity</motorType>
     </plugin>
+  </xacro:macro>
+
+  <!-- One ArduPilotPlugin <control>: a servo channel onto a rotor's
+       command topic, which the motor command bridge listens on. ArduCopter
+       sends each motor a PWM from 1000 to 2000; the plugin gives
+           multiplier * (clamp((pwm - min) / (max - min)) + offset),
+       so the topic carries the rotor's speed in rad/s, from 0 to the
+       propeller part's max_rot_velocity. -->
+  <xacro:macro name="ardupilot_control" params="name drive">
+    <control channel="${name.split('_')[-1]}">
+      <jointName>${name}_joint</jointName>
+      <servo_min>1000</servo_min>
+      <servo_max>2000</servo_max>
+      <offset>0</offset>
+      <multiplier>${drive['max_rot_velocity']}</multiplier>
+      <type>COMMAND</type>
+      <cmd_topic>/${topic_ns}/${name}/cmd</cmd_topic>
+    </control>
+  </xacro:macro>
+  <xacro:macro name="ardupilot_command_topic" params="name">
+    <command_topic actuator="${name.split('_')[-1]}">/${topic_ns}/${name}/cmd</command_topic>
+  </xacro:macro>
+
+  <!-- Emitters that run the assembly a second and a third time for the
+       ArduPilot variant: per driven propeller, its <control> for the
+       ArduPilotPlugin and its topic for the bridge. The channel and the
+       bridge's actuator are the rotor's number, as the motor plugin's. -->
+  <xacro:macro name="ardupilot_control_part" params="ptype name parent xyz rpy collision joint axis info">
+    <xacro:if value="${'drive' in info and joint != 'fixed'}">
+      <xacro:ardupilot_control name="${name}" drive="${info['drive']}"/>
+    </xacro:if>
+  </xacro:macro>
+  <xacro:macro name="ardupilot_topic_part" params="ptype name parent xyz rpy collision joint axis info">
+    <xacro:if value="${'drive' in info and joint != 'fixed'}">
+      <xacro:ardupilot_command_topic name="${name}"/>
+    </xacro:if>
   </xacro:macro>
 
   <!-- ===================== Sensors (config driven) =====================
@@ -286,6 +336,78 @@
         <parent>${base_name}</parent>
         <child>px4_sensors</child>
       </joint>
+    </xacro:if>
+
+    <!-- ===================== ArduPilot SITL =====================
+         Only when ardupilot:=true. Everything above is unchanged, so the
+         default model and the ROS 2 path are untouched.
+
+         ArduPilot's SITL takes from Gazebo the IMU below and the model's
+         pose and velocity, through ArduPilotPlugin; its GPS, barometer and
+         compass are made inside SITL from those. So this variant needs one
+         IMU more, not a second sensor set, and no world name. -->
+    <xacro:if value="${ardupilot}">
+      <link name="ardupilot_sensors">
+        <pose relative_to="${base_name}">0 0 0 0 0 0</pose>
+        <inertial>
+          <mass>1e-5</mass>
+          <inertia>
+            <ixx>1e-8</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-8</iyy><iyz>0</iyz><izz>1e-8</izz>
+          </inertia>
+        </inertial>
+        <sensor name="ardupilot_imu" type="imu">
+          <!-- ArduPilotPlugin takes the gyro and the accelerometer from
+               this message as they come, and expects the aircraft's axes:
+               x forward, y right, z down. The model is x forward, y left,
+               z up, so the sensor is rolled 180 degrees. Without it the
+               roll, pitch and yaw rates reach the autopilot with the wrong
+               sign and the quad flips on take off. Upstream's Iris does
+               the same. 1000 Hz and no noise: SITL adds its own.
+
+               No <topic>: ArduPilotPlugin subscribes to the topic Gazebo
+               gives a sensor by default, built from its scoped name, and
+               is deaf to any other. -->
+          <pose degrees="true">0 0 0 180 0 0</pose>
+          <always_on>1</always_on>
+          <update_rate>1000</update_rate>
+        </sensor>
+      </link>
+      <joint name="ardupilot_sensors_joint" type="fixed">
+        <parent>${base_name}</parent>
+        <child>ardupilot_sensors</child>
+      </joint>
+
+      <!-- The channels of ArduPilotPlugin, joined into the one command the
+           motor plugins take. Before them in the model, so a command is
+           used in the step it is written in. -->
+      <plugin filename="x500-motor-command-bridge-system"
+              name="x500_gazebo::MotorCommandBridge">
+        <xacro:assemble base="${cfg['base']}" parts="${cfg.get('parts') or []}"
+                        slots="${cfg.get('slots') or []}" emit="ardupilot_topic_part"
+                        emit_slot="gz_no_slot" manifest="false"/>
+      </plugin>
+
+      <plugin name="ArduPilotPlugin" filename="ArduPilotPlugin">
+        <fdm_addr>127.0.0.1</fdm_addr>
+        <fdm_port_in>9002</fdm_port_in>
+        <connectionTimeoutMaxCount>5</connectionTimeoutMaxCount>
+        <lock_step>1</lock_step>
+        <!-- The root link is x forward, y left, z up, and ArduPilot wants
+             x forward, y right, z down: roll 180. The world's is the usual
+             Gazebo ENU to NED. -->
+        <modelXYZToAirplaneXForwardZDown degrees="true">0 0 0 180 0 0</modelXYZToAirplaneXForwardZDown>
+        <gazeboXYZToNED degrees="true">0 0 0 180 0 90</gazeboXYZToNED>
+        <imuName>ardupilot_sensors::ardupilot_imu</imuName>
+        <!-- Channel n is ArduCopter's motor n + 1. Its quad X has motor 1
+             front right and 2 rear left, counter clockwise, 3 front left
+             and 4 rear right, clockwise: the order of the airframe's rotor
+             slots, so no channel is remapped. test_model_generation.py
+             holds the two together. -->
+        <xacro:assemble base="${cfg['base']}" parts="${cfg.get('parts') or []}"
+                        slots="${cfg.get('slots') or []}" emit="ardupilot_control_part"
+                        emit_slot="gz_no_slot" manifest="false"/>
+      </plugin>
     </xacro:if>
 
     <!-- Motors and sensors: one per propeller / GPS part the assembly
