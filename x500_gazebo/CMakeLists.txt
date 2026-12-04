@@ -19,6 +19,7 @@ install(DIRECTORY
   launch
   worlds
   params
+  missions
   DESTINATION share/${PROJECT_NAME})
 
 # ros_gz bridge config is GENERATED from the vehicle config plus the
@@ -90,6 +91,7 @@ install(PROGRAMS
   scripts/generate_bridge_config.py
   scripts/configure_vehicle.py
   scripts/px4_sitl.py
+  scripts/px4_mission.py
   DESTINATION lib/${PROJECT_NAME})
 # Not a tool: the two above import it from beside them.
 install(FILES scripts/x500_names.py DESTINATION lib/${PROJECT_NAME})
@@ -112,6 +114,7 @@ if(BUILD_TESTING)
     NOCAPTURE)
   # PX4 SITL: what PX4 needs from this package, checked with no PX4 around.
   ament_add_pytest_test(test_px4_params test/test_px4_params.py TIMEOUT 120)
+  ament_add_pytest_test(test_px4_mission test/test_px4_mission.py TIMEOUT 120)
   ament_add_pytest_test(test_gz_px4_world test/test_gz_px4_world.py TIMEOUT 420
     NOCAPTURE)
 endif()

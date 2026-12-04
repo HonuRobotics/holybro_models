@@ -132,7 +132,7 @@ and from a script, and the vehicle's parameters adjusted where the model
 differs from PX4's.
 
 *Verified by (automated):* the shipped mission stays above the ground and
-inside the world. *(human):* *Fly a mission*.
+inside the world. *(human):* [Fly a mission](../how-to/px4-mission.md).
 
 ### Phase 4: ROS 2, several vehicles, the launch
 
