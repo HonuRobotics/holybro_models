@@ -13,6 +13,7 @@ guide.
 |---|---|---|---|
 | IMU, barometer, magnetometer | the airframe | | yes |
 | GPS | `gps_mast` | `gps` | yes |
+| Gimbal camera, looking down | `gimbal_camera` | `gimbal` | no |
 
 ## Sensors ROS API
 
@@ -28,7 +29,21 @@ guide.
 
 | ROS Topic | Description | Message type |
 |---|---|---|
-| `/<name>/gps/fix` | Position fix | [sensor_msgs/msg/NavSatFix](https://docs.ros.org/en/rolling/p/sensor_msgs/interfaces/msg/NavSatFix.html) |
+| `/<name>/gps/fix` | Position fix, 10 Hz, about 1.5 m across and 3 m up | [sensor_msgs/msg/NavSatFix](https://docs.ros.org/en/rolling/p/sensor_msgs/interfaces/msg/NavSatFix.html) |
+
+### Gimbal camera
+
+Fitted with `- {slot: gimbal, type: gimbal_camera}`. The head is held looking
+straight down; the gimbal's axes are not driven. The landing gear shows at the
+left and right edges of the image.
+
+| ROS Topic | Description | Message type |
+|---|---|---|
+| `/<name>/gimbal/image` | 1280x720 at 30 Hz, 81 degrees across, in `<name>/gimbal_lens` (+x along the view) | [sensor_msgs/msg/Image](https://docs.ros.org/en/rolling/p/sensor_msgs/interfaces/msg/Image.html) |
+| `/<name>/gimbal/camera_info` | Camera intrinsics | [sensor_msgs/msg/CameraInfo](https://docs.ros.org/en/rolling/p/sensor_msgs/interfaces/msg/CameraInfo.html) |
+
+The world needs `gz-sim-sensors-system` and a GPU for the camera; the worlds
+here run it, and it stays idle while no camera is fitted.
 
 `<name>` is the instance name, `x500` for the default instance, or
 whatever the quad was spawned as ([Several vehicles](../../how-to/index.md#several-vehicles)).

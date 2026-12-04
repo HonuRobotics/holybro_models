@@ -22,6 +22,7 @@ import xml.etree.ElementTree as ET
 from ament_index_python.packages import (get_package_prefix,
                                          get_package_share_directory)
 from holybro_parts import assembly
+import pytest
 import yaml
 
 GZ_SHARE = Path(get_package_share_directory('x500_gazebo'))
@@ -324,7 +325,12 @@ def test_px4_sensors_have_noise():
 
 
 def test_px4_sensors_match_the_flight_sensors():
-    """The second set has the rate and the noise of the first, element for element."""
+    """
+    The second set has the rate and the noise of the first, element for element.
+
+    But for the magnetometer's unit: PX4 reads gauss, a ROS MagneticField is
+    in tesla, so the same noise is 10000 times smaller in the first set.
+    """
     root, _ = xacro(MODEL_XACRO, default_config(), 'px4:=true')
     flight = [li for li in root.iter('link') if li.get('name') == 'flight_sensors'][0]
     first = {s.get('name'): s for s in flight.findall('sensor')}
@@ -334,8 +340,53 @@ def test_px4_sensors_match_the_flight_sensors():
         kind = first[ours].get('type')
         assert second[theirs].get('type') == kind
         assert first[ours].findtext('update_rate') == second[theirs].findtext('update_rate')
+        if kind == 'magnetometer':
+            tesla = [float(e.text) for e in first[ours].iter('stddev')]
+            gauss = [float(e.text) for e in second[theirs].iter('stddev')]
+            assert len(tesla) == 3 and gauss == pytest.approx([1e4 * v for v in tesla])
+            continue
         assert ET.canonicalize(ET.tostring(first[ours].find(kind)), strip_text=True) == \
             ET.canonicalize(ET.tostring(second[theirs].find(kind)), strip_text=True)
+
+
+def gimbal_config():
+    """Return the default config with the gimbal camera fitted."""
+    config = yaml.safe_load(default_config())
+    config['parts'].append({'slot': 'gimbal', 'type': 'gimbal_camera'})
+    return yaml.safe_dump(config)
+
+
+def test_gimbal_camera_looks_down():
+    """Only a fitted gimbal camera has a camera, on a lens frame that looks down."""
+    assert not [s for s in xacro(MODEL_XACRO, default_config())[0].iter('sensor')
+                if s.get('type') == 'camera']
+    root, _ = xacro(MODEL_XACRO, gimbal_config())
+    camera, = [s for s in root.iter('sensor') if s.get('type') == 'camera']
+    assert camera.findtext('topic') == 'x500/gimbal/image'
+    assert camera.findtext('frame_id') == 'x500/gimbal_lens'
+    assert camera.findtext('update_rate') == '30'
+    urdf, _ = xacro(URDF_XACRO, gimbal_config())
+    lens, = [j for j in urdf.iter('joint') if j.find('child').get('link') == 'gimbal_lens']
+    assert [float(v) for v in lens.find('origin').get('rpy').split()] == \
+        pytest.approx([0, 1.5708, 0])
+
+
+def test_gps_is_10_hz_with_noise():
+    """The GPS runs at 10 Hz, 1.5 m across (given in degrees) and 3 m up."""
+    root, _ = xacro(MODEL_XACRO, default_config())
+    gps, = [s for s in root.iter('sensor') if s.get('type') == 'navsat']
+    assert gps.findtext('update_rate') == '10'
+    position = gps.find('navsat/position_sensing')
+    assert float(position.findtext('horizontal/noise/stddev')) * 111320 == \
+        pytest.approx(1.5, abs=0.01)
+    assert float(position.findtext('vertical/noise/stddev')) == 3
+
+
+@pytest.mark.parametrize('world', ['x500_ground.sdf', 'x500_playground.sdf', 'x500_px4.sdf'])
+def test_worlds_run_the_rendering_system(world):
+    """The gimbal camera needs gz-sim-sensors-system in the world."""
+    plugins = ET.parse(GZ_SHARE / 'worlds' / world).getroot().iter('plugin')
+    assert 'gz-sim-sensors-system' in [p.get('filename') for p in plugins]
 
 
 def test_px4_sensors_ride_on_the_root_link():
