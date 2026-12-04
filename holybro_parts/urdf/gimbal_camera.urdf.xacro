@@ -8,6 +8,10 @@
   below it, so the inertia and the collision box sit half its height down.
   Mass and pose matter: accessories set the vehicle center of gravity.
 
+  Frame: lens, the camera's view, +x along the optical axis. The head is held
+  looking straight down, the view survey and landing tasks fly with; the
+  gimbal's axes are not driven.
+
   Contract (see parts.xacro): <part>_info exports the metadata (attach,
   slots, frames, drive); <part> instantiates the link, its mounting joint
   and its slot / frame links.
@@ -20,6 +24,7 @@
         slots=dict(
         ),
         frames=dict(
+            lens=dict(xyz='0.02 0 -0.045', rpy='0 1.5708 0'),
         ))}"/>
   </xacro:macro>
 

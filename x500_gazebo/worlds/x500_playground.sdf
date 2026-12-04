@@ -21,8 +21,7 @@
             name="gz::sim::systems::SceneBroadcaster"/>
 
     <!-- Flight-sensor backends (PX4 injects these via server.config; the model's
-         <sensor>s are inert without them). No render sensors here, so no
-         gz-sim-sensors-system / GPU needed. -->
+         <sensor>s are inert without them). -->
     <plugin filename="gz-sim-imu-system"
             name="gz::sim::systems::Imu"/>
     <plugin filename="gz-sim-air-pressure-system"
@@ -31,6 +30,13 @@
             name="gz::sim::systems::Magnetometer"/>
     <plugin filename="gz-sim-navsat-system"
             name="gz::sim::systems::NavSat"/>
+
+    <!-- Renders the gimbal camera when one is fitted. Without a camera in
+         the world it starts no render engine and needs no GPU. -->
+    <plugin filename="gz-sim-sensors-system"
+            name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
 
     <!-- Geodetic origin so NavSat yields lat/lon (PX4's Zurich default). -->
     <spherical_coordinates>
