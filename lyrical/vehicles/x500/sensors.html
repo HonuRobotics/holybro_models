@@ -100,6 +100,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#sensors-ros-api">Sensors ROS API</a><ul>
 <li class="toctree-l5"><a class="reference internal" href="#flight-sensors">Flight sensors</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#gps">GPS</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#gimbal-camera">Gimbal camera</a></li>
 </ul>
 </li>
 <li class="toctree-l4"><a class="reference internal" href="#the-px4-variant">The PX4 variant</a></li>
@@ -238,6 +239,11 @@ guide.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">gps</span></code></p></td>
 <td><p>yes</p></td>
 </tr>
+<tr class="row-even"><td><p>Gimbal camera, looking down</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gimbal_camera</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gimbal</span></code></p></td>
+<td><p>no</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -279,11 +285,37 @@ guide.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">/&lt;name&gt;/gps/fix</span></code></p></td>
-<td><p>Position fix</p></td>
+<td><p>Position fix, 10 Hz, about 1.5 m across and 3 m up</p></td>
 <td><p><a class="reference external" href="https://docs.ros.org/en/rolling/p/sensor_msgs/interfaces/msg/NavSatFix.html">sensor_msgs/msg/NavSatFix</a></p></td>
 </tr>
 </tbody>
 </table>
+</section>
+<section id="gimbal-camera">
+<h3>Gimbal camera<a class="headerlink" href="#gimbal-camera" title="Link to this heading"></a></h3>
+<p>Fitted with <code class="docutils literal notranslate"><span class="pre">-</span> <span class="pre">{slot:</span> <span class="pre">gimbal,</span> <span class="pre">type:</span> <span class="pre">gimbal_camera}</span></code>. The head is held looking
+straight down; the gimbal’s axes are not driven. The landing gear shows at the
+left and right edges of the image.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>ROS Topic</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Message type</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">/&lt;name&gt;/gimbal/image</span></code></p></td>
+<td><p>1280x720 at 30 Hz, 81 degrees across, in <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;/gimbal_lens</span></code> (+x along the view)</p></td>
+<td><p><a class="reference external" href="https://docs.ros.org/en/rolling/p/sensor_msgs/interfaces/msg/Image.html">sensor_msgs/msg/Image</a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">/&lt;name&gt;/gimbal/camera_info</span></code></p></td>
+<td><p>Camera intrinsics</p></td>
+<td><p><a class="reference external" href="https://docs.ros.org/en/rolling/p/sensor_msgs/interfaces/msg/CameraInfo.html">sensor_msgs/msg/CameraInfo</a></p></td>
+</tr>
+</tbody>
+</table>
+<p>The world needs <code class="docutils literal notranslate"><span class="pre">gz-sim-sensors-system</span></code> and a GPU for the camera; the worlds
+here run it, and it stays idle while no camera is fitted.</p>
 <p><code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code> is the instance name, <code class="docutils literal notranslate"><span class="pre">x500</span></code> for the default instance, or
 whatever the quad was spawned as (<a class="reference internal" href="../../how-to/index.html#several-vehicles"><span class="std std-ref">Several vehicles</span></a>).
 A part topic follows the part’s own name (<code class="docutils literal notranslate"><span class="pre">gps</span></code> above), so a part renamed
