@@ -5,10 +5,13 @@
 
       gz sim -r x500_ardupilot.sdf
 
-  then, in a second shell, start ArduCopter's SITL against it.
-  ArduPilotPlugin must be on GZ_SIM_SYSTEM_PLUGIN_PATH (docs
-  getting-started/ardupilot-setup); without it the world loads and the
-  quad sits there.
+  then, in a second shell, start ArduCopter on it:
+
+      ros2 run x500_gazebo ardupilot_sitl.py
+
+  See docs getting-started/ardupilot-first-flight. ArduPilotPlugin must be
+  on GZ_SIM_SYSTEM_PLUGIN_PATH (docs getting-started/ardupilot-setup);
+  without it the world loads and the quad sits there.
 
   model://x500_with_ardupilot carries no world name, unlike the PX4 variant:
   the same model flies in any world that steps at 1 ms and runs the IMU
