@@ -41,7 +41,7 @@ the console, wait for:
 EKF3 IMU0 origin set
 ```
 
-about 25 s after the start. Then, at the prompt:
+about 25 s after the start, and ten seconds more. Then, at the prompt:
 
 ```
 mode guided
@@ -52,9 +52,9 @@ takeoff 5
 | Command | Expected |
 |---|---|
 | `mode guided` | `GUIDED>` at the prompt |
-| `arm throttle` | `Arming motors`; the rotors spin slowly |
-| `takeoff 5` | the quad climbs to 5 m and holds there within a few centimetres, level within half a degree |
-| `mode land` | it comes down where it is; `Disarming motors` and the rotors stop |
+| `arm throttle` | `Arming motors`, then `ARMED`; the rotors spin slowly |
+| `takeoff 5` | `Taking off to 5.0 meters`; the quad climbs to 5 m and holds there within a few centimetres, level within half a degree |
+| `mode land` | it comes down where it is; `Disarming motors`, then `DISARMED`, and the rotors stop |
 
 To see what ArduPilot commands a motor, in a third shell:
 
@@ -62,7 +62,7 @@ To see what ArduPilot commands a motor, in a third shell:
 gz topic -e -t /x500/rotor_0/cmd
 ```
 
-One speed in rad/s: 100 when armed on the ground and about 680 in hover,
+One speed in rad/s: 100 when armed on the ground and about 685 in hover,
 of the 1000 the motors can do. `rotor_1` to `rotor_3` are the
 others.
 
@@ -85,13 +85,15 @@ The pages here were tried without QGroundControl, with the commands above.
   quad never answers the autopilot.
 - **The simulation follows the autopilot.** Once ArduPilot has connected,
   Gazebo waits for it at every step: stop ArduPilot and Gazebo's clock
-  stops with it.
+  stops with it; start it again and it goes on.
 - **Parameters start from the files each time.** ArduPilot's own for a
   simulated copter, then `params/x500_ardupilot.params`. What you change at
   the prompt lasts until you stop; `--keep-params` keeps it for the next
   start.
 - **It arms only when it is ready.** `arm throttle` too early is refused,
-  with the reason (`Arm: ...`). Wait a few seconds and try again.
+  with the reason, such as `Arm: Gyros inconsistent`. Wait a few seconds
+  and type it again.
+- **A ground station hears it on UDP 14550**, where MAVProxy sends on.
 - **The motors listen to ArduPilot alone here.** A command on
   `/x500/command/motor_speed` is not heard in this model.
 - **PX4 is a different model and world.** See [PX4 or ArduPilot](autopilots.md).
