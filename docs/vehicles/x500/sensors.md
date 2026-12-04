@@ -34,7 +34,8 @@ guide.
 ### Gimbal camera
 
 Fitted with `- {slot: gimbal, type: gimbal_camera}`. The head is held looking
-straight down; the gimbal's axes are not driven.
+straight down; the gimbal's axes are not driven. The landing gear shows at the
+left and right edges of the image.
 
 | ROS Topic | Description | Message type |
 |---|---|---|
