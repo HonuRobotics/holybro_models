@@ -23,8 +23,9 @@ First, the simulation:
 gz sim -r $(ros2 pkg prefix --share x500_gazebo)/worlds/x500_ardupilot.sdf
 ```
 
-The quad sits on its landing gear and nothing moves. Gazebo waits for the
-autopilot at every step, so its clock stands still until ArduPilot starts.
+The quad sits on its landing gear and nothing moves. Until ArduPilot
+starts, Gazebo runs a little slower than real time: the model's plugin
+waits a moment for the autopilot at every step.
 
 Then the autopilot:
 
@@ -82,8 +83,9 @@ The pages here were tried without QGroundControl, with the commands above.
   model loads `ArduPilotPlugin` from it. Without the plugin the world
   loads, says `Failed to load system plugin [ArduPilotPlugin]`, and the
   quad never answers the autopilot.
-- **The simulation follows the autopilot.** Stop ArduPilot and Gazebo's
-  clock stops with it; start it again and it goes on.
+- **The simulation follows the autopilot.** Once ArduPilot has connected,
+  Gazebo waits for it at every step: stop ArduPilot and Gazebo's clock
+  stops with it.
 - **Parameters start from the files each time.** ArduPilot's own for a
   simulated copter, then `params/x500_ardupilot.params`. What you change at
   the prompt lasts until you stop; `--keep-params` keeps it for the next
