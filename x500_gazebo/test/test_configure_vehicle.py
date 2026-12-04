@@ -336,3 +336,44 @@ def test_ardupilot_cache_is_its_own():
         assert cached('--ardupilot') == ardupilot
         assert ardupilot_topics(Path(plain) / 'model.sdf') == []
         assert len(ardupilot_topics(Path(ardupilot) / 'model.sdf')) == 4
+
+
+def ardupilot_port(model_sdf):
+    """Return the UDP port the ArduPilotPlugin of a model.sdf listens on."""
+    root = ET.parse(model_sdf).getroot()
+    plugin, = [p for p in root.iter('plugin') if p.get('filename') == 'ArduPilotPlugin']
+    return int(plugin.findtext('fdm_port_in'))
+
+
+def test_ardupilot_instances_have_their_own_ports(tmp_path):
+    """--instance n is ArduPilot's instance n: port 9002 + 10 n; without it, 0."""
+    out = run_tool('--out-dir', str(tmp_path / 'a'), '--ardupilot')
+    assert out.returncode == 0, out.stderr
+    assert ardupilot_port(tmp_path / 'a' / 'model.sdf') == 9002
+    out = run_tool('--out-dir', str(tmp_path / 'b'), '--ardupilot', '--instance', '2',
+                   '--name', 'uav_b')
+    assert out.returncode == 0, out.stderr
+    assert ardupilot_port(tmp_path / 'b' / 'model.sdf') == 9022
+    # The instance is ArduPilot's alone, and it starts at 0.
+    out = run_tool('--out-dir', str(tmp_path / 'c'), '--instance', '1')
+    assert out.returncode != 0 and 'only used with --ardupilot' in out.stderr
+    out = run_tool('--out-dir', str(tmp_path / 'c'), '--ardupilot', '--instance', '-1')
+    assert out.returncode != 0 and 'cannot be negative' in out.stderr
+
+
+def test_ardupilot_cache_is_per_instance():
+    """Two instances of one loadout do not share a cached directory."""
+    with tempfile.TemporaryDirectory() as home:
+        env = dict(os.environ, ROS_HOME=home)
+
+        def cached(*args):
+            out = subprocess.run([str(TOOL), '--config', str(DEFAULT_CONFIG), '--cache', *args],
+                                 capture_output=True, text=True, timeout=180, env=env)
+            assert out.returncode == 0, out.stderr
+            return out.stdout
+
+        first = cached('--ardupilot')
+        second = cached('--ardupilot', '--instance', '1')
+        assert first != second
+        assert cached('--ardupilot', '--instance', '0') == first
+        assert ardupilot_port(Path(second) / 'model.sdf') == 9012

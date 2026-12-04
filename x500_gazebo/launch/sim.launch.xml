@@ -19,11 +19,25 @@
       ros2 launch x500_gazebo sim.launch.xml
       ros2 launch x500_gazebo sim.launch.xml rviz:=true
       ros2 launch x500_gazebo sim.launch.xml config_file:=/path/my_loadout.yaml
+
+  ardupilot:=true spawns the ArduPilot variant of the model, so ArduCopter
+  SITL can fly it. It does not start ArduPilot: that is ardupilot_sitl.py,
+  in a shell of its own (docs how-to/ardupilot-launch).
+
+      ros2 launch x500_gazebo sim.launch.xml ardupilot:=true
 -->
 <launch>
+  <arg name="ardupilot" default="false"
+       description="Spawn the ArduPilot SITL variant of the model: an IMU for the autopilot, the ArduPilotPlugin and the bridge to the motors. ArduPilot itself is started with ardupilot_sitl.py."/>
+  <arg name="ardupilot_instance" default="0"
+       description="With ardupilot: which ArduPilot the model answers, from 0. One per vehicle in a world, the same number ardupilot_sitl.py is given."/>
+  <let name="ardupilot_args" value="" unless="$(var ardupilot)"/>
+  <let name="ardupilot_args" value="--ardupilot --instance $(var ardupilot_instance)"
+       if="$(var ardupilot)"/>
+
   <arg name="world"
-       default="$(find-pkg-share x500_gazebo)/worlds/x500_ground.sdf"
-       description="Vehicle free world SDF to spawn the quad into."/>
+       default="$(find-pkg-share x500_gazebo)/worlds/$(eval &quot;'x500_ground_1ms.sdf' if '$(var ardupilot)'.lower() == 'true' else 'x500_ground.sdf'&quot;)"
+       description="Vehicle free world SDF to spawn the quad into. By default x500_ground.sdf, or x500_ground_1ms.sdf with ardupilot:=true: ArduCopter needs a 1 ms step."/>
   <arg name="use_composition" default="true"
        description="Run gz_server, bridge and robot_state_publisher in one process."/>
   <arg name="gui" default="true" description="Launch the Gazebo GUI."/>
@@ -44,7 +58,7 @@
   <!-- Every artifact of this instance, generated now from config_file and
        name. -->
   <let name="vehicle_dir"
-       value="$(command '$(find-pkg-prefix x500_gazebo)/lib/x500_gazebo/configure_vehicle.py --config $(var config_file) --name $(var name) --cache')"/>
+       value="$(command '$(find-pkg-prefix x500_gazebo)/lib/x500_gazebo/configure_vehicle.py --config $(var config_file) --name $(var name) --cache $(var ardupilot_args)')"/>
 
   <!-- Gazebo server (composable) creates the shared container. -->
   <gz_server world_sdf_file="$(var world)"

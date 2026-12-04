@@ -181,6 +181,8 @@ if(BUILD_TESTING)
     TIMEOUT 120)
   ament_add_pytest_test(test_gz_ardupilot_world test/test_gz_ardupilot_world.py
     TIMEOUT 420 NOCAPTURE)
+  ament_add_pytest_test(test_ros_ardupilot_launch test/test_ros_ardupilot_launch.py
+    TIMEOUT 300 NOCAPTURE)
 endif()
 
 ament_package()
