@@ -10,4 +10,5 @@ installation
 first-simulation
 px4-setup
 px4-first-flight
+ardupilot-setup
 ```

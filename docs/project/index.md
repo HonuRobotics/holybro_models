@@ -25,4 +25,5 @@ package, bloom into rosdistro) once the interfaces settle.
 :maxdepth: 1
 
 px4-sitl-spec
+ardupilot-sitl-spec
 ```
