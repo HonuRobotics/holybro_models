@@ -129,8 +129,13 @@ takes off to 5 m, holds, turns both ways, lands and disarms.
 The upload of a mission is plain MAVLink and is shared; what is each
 autopilot's (its mode, how it arms, its port) stays in its own script.
 
-*Verified by (automated):* the mission tests PX4 has, for both.
-*(human):* the mission page: every item reached, lands and disarms.
+`ardupilot_mission.py` sends the plan as ArduPilot takes it: after a place
+for its home, and with 0 where the plan leaves a parameter unused.
+
+*Verified by (automated):* the mission tests PX4 has still pass on the
+shared code; the plan as sent to ArduPilot. *(human):*
+[Fly a mission with ArduPilot](../how-to/ardupilot-mission.md): every item
+reached, lands and disarms.
 
 ### Phase 4: the launch, several vehicles, both at once
 
