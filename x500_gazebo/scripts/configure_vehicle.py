@@ -43,7 +43,9 @@ name the world the model is going into.
 --ardupilot generates the model ArduCopter SITL can fly: an IMU for the
 autopilot, the ArduPilotPlugin and the bridge from its channels to the
 motors. It needs no world. A model flies under one autopilot: --px4 and
---ardupilot do not go together.
+--ardupilot do not go together. With several ArduPilot vehicles in one
+world, --instance gives each its number, from 0, the one its ArduPilot is
+started with (ardupilot_sitl.py --instance).
 """
 
 import argparse
@@ -117,7 +119,7 @@ def rviz_config(template, name):
     return yaml.safe_dump(cfg, sort_keys=False)
 
 
-def configure(config, out_dir, name=None, px4_world=None, ardupilot=False):
+def configure(config, out_dir, name=None, px4_world=None, ardupilot=None):
     """Generate the urdfs, model.sdf, model.config, bridge config and x500.rviz into out_dir."""
     desc = pathlib.Path(get_package_share_directory('x500_description'))
     gz = pathlib.Path(get_package_share_directory('x500_gazebo'))
@@ -146,7 +148,8 @@ def configure(config, out_dir, name=None, px4_world=None, ardupilot=False):
             'robot_description': urdf.read_text()}}}))
     sdf = out_dir / 'model.sdf'
     autopilot = ['px4:=true', f'px4_world:={px4_world}'] if px4_world else []
-    autopilot += ['ardupilot:=true'] if ardupilot else []
+    if ardupilot is not None:
+        autopilot += ['ardupilot:=true', f'ardupilot_instance:={ardupilot}']
     sdf.write_text(run(['xacro', str(gz / 'model.sdf.xacro'),
                         f'config_file:={config}', f'urdf_uri:=file://{gz_urdf}', *autopilot],
                        'model generation'))
@@ -160,13 +163,13 @@ def configure(config, out_dir, name=None, px4_world=None, ardupilot=False):
     return out_dir
 
 
-def cache_dir(config, name=None, px4_world=None, ardupilot=False):
+def cache_dir(config, name=None, px4_world=None, ardupilot=None):
     """Per instance directory under $ROS_HOME, keyed by the effective config."""
     ros_home = pathlib.Path(os.environ.get('ROS_HOME', pathlib.Path.home() / '.ros'))
     # The PX4 variant for a world, and the ArduPilot variant, are other
     # loadouts as far as the cache goes.
     key = derive(config, name) + (f'\npx4_world: {px4_world}\n' if px4_world else '')
-    key += '\nardupilot: true\n' if ardupilot else ''
+    key += f'\nardupilot: {ardupilot}\n' if ardupilot is not None else ''
     digest = hashlib.sha256(key.encode()).hexdigest()[:12]
     return ros_home / 'x500_gazebo' / digest
 
@@ -187,18 +190,27 @@ def main(argv=None):
     ap.add_argument('--ardupilot', action='store_true',
                     help='add what ArduCopter SITL needs: its IMU, the '
                          'ArduPilotPlugin and the motor command bridge')
+    ap.add_argument('--instance', type=int,
+                    help='with --ardupilot: which ArduPilot the model answers, '
+                         'from 0; one per vehicle in a world (default: 0)')
     args = ap.parse_args(argv)
     if args.px4 and args.ardupilot:
         ap.error('--px4 and --ardupilot: a model flies under one autopilot')
+    if args.instance is not None and not args.ardupilot:
+        ap.error('--instance is only used with --ardupilot')
+    if args.instance is not None and args.instance < 0:
+        ap.error('--instance cannot be negative')
+    # None for no ArduPilot, else its instance number.
+    ardupilot = (args.instance or 0) if args.ardupilot else None
     if args.px4 and not args.world:
         ap.error('--px4 needs --world: the PX4 sensor topics carry its name')
     if args.world and not args.px4:
         ap.error('--world is only used with --px4')
     px4_world = world_name(args.world) if args.px4 else None
 
-    out_dir = (cache_dir(args.config, args.name, px4_world, args.ardupilot) if args.cache
+    out_dir = (cache_dir(args.config, args.name, px4_world, ardupilot) if args.cache
                else args.out_dir)
-    configure(args.config, out_dir, args.name, px4_world, args.ardupilot)
+    configure(args.config, out_dir, args.name, px4_world, ardupilot)
     if args.cache:
         sys.stdout.write(str(out_dir))
     else:

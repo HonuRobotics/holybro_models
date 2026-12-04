@@ -143,7 +143,11 @@ reached, lands and disarms.
 world, and one X500 under each autopilot in one world.
 
 The plugin's port comes from the instance number, 9002 plus 10 for each,
-as `sim_vehicle.py -I` expects.
+as `sim_vehicle.py -I` expects. The launch's default world steps at 4 ms,
+at which ArduCopter does not arm, so with the option the launch takes a
+copy of it at 1 ms, `worlds/x500_ground_1ms.sdf`.
 
-*Verified by (automated):* the launch spawns the variant; two instances
-have two ports. *(human):* the pages for each.
+*Verified by (automated):* the launch takes the 1 ms world and spawns the
+variant, with the ROS side as without the option; the 1 ms world is the
+ground but for its step; an instance number moves the port. *(human):*
+[ArduPilot with the launch](../how-to/ardupilot-launch.md).

@@ -45,6 +45,11 @@
        four motors, so asking for both is an error. -->
   <xacro:arg name="ardupilot" default="false"/>
   <xacro:property name="ardupilot" value="${'$(arg ardupilot)'.lower() == 'true'}"/>
+  <!-- Which ArduPilot this model answers, from 0: one per vehicle in a
+       world. ArduPilot's instance n (sim_vehicle.py -I n) sends to UDP port
+       9002 plus 10 n, where this model's ArduPilotPlugin then listens. -->
+  <xacro:arg name="ardupilot_instance" default="0"/>
+  <xacro:property name="ardupilot_port" value="${9002 + 10 * int('$(arg ardupilot_instance)')}"/>
   <xacro:if value="${px4 and ardupilot}">
     <xacro:assembly_fail message="px4:=true and ardupilot:=true: a model flies under one autopilot; generate one model for each"/>
   </xacro:if>
@@ -390,7 +395,7 @@
 
       <plugin name="ArduPilotPlugin" filename="ArduPilotPlugin">
         <fdm_addr>127.0.0.1</fdm_addr>
-        <fdm_port_in>9002</fdm_port_in>
+        <fdm_port_in>${ardupilot_port}</fdm_port_in>
         <connectionTimeoutMaxCount>5</connectionTimeoutMaxCount>
         <lock_step>1</lock_step>
         <!-- The root link is x forward, y left, z up, and ArduPilot wants
