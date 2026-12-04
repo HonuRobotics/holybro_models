@@ -87,13 +87,15 @@ the ArduPilot one up to 4 m and down beside it.
 ## Things to know
 
 - **A 4 ms world does not do.** ArduCopter runs its loop at 400 Hz on a
-  1000 Hz IMU; in `x500_ground.sdf` it does not arm.
+  1000 Hz IMU; in `x500_ground.sdf` it refuses to arm, with
+  `PreArm: Main loop slow (250Hz < 400Hz)`.
 - **Instance numbers are yours to keep straight**: two models with one
-  number listen on one port, and one ArduPilot flies neither well.
+  number wait on one port, for one ArduPilot.
 - **A second quad spawned as above has no ROS bridge of its own**: the
   launch bridges the first. For a bridge and `robot_state_publisher` per
   vehicle, spawn them as [Several vehicles](index.md#several-vehicles)
-  describes, adding `--ardupilot --instance <n>` to the generator command.
+  describes, in a world that steps at 1 ms, adding
+  `--ardupilot --instance <n>` to the generator command.
 - **The same mission for two vehicles is the same place for two
   vehicles.** A plan's positions are on the Earth, not from where each
   quad stands: give each its own plan.

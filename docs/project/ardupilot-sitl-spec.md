@@ -144,8 +144,8 @@ world, and one X500 under each autopilot in one world.
 
 The plugin's port comes from the instance number, 9002 plus 10 for each,
 as `sim_vehicle.py -I` expects. The launch's default world steps at 4 ms,
-at which ArduCopter does not arm, so with the option the launch takes a
-copy of it at 1 ms, `worlds/x500_ground_1ms.sdf`.
+at which ArduCopter refuses to arm (`PreArm: Main loop slow`), so with the
+option the launch takes a copy of it at 1 ms, `worlds/x500_ground_1ms.sdf`.
 
 *Verified by (automated):* the launch takes the 1 ms world and spawns the
 variant, with the ROS side as without the option; the 1 ms world is the
