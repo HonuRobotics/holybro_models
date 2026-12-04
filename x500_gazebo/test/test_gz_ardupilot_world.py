@@ -118,14 +118,26 @@ def test_each_channel_turns_its_rotor(sim, number):
                lambda: f'rotor speeds: {rotor_speeds(sim)}', interval=0.5)
 
 
-def test_a_bad_number_stops_the_rotor(sim):
-    """A value that is not a number is taken as 0, not passed to the motor."""
+def test_a_bad_number_stops_the_rotor_and_no_more(sim):
+    """
+    A value that is not a number is taken as 0, and the next number is obeyed.
+
+    Passed on to the motor as it came, a NaN would stay in it: the rotor
+    would stop there too, and then never answer a command again.
+    """
+    def speed():
+        return abs((rotor_speeds(sim) or {0: float('nan')})[0])
+
     command(sim, 0, 200)
-    poll_until(lambda: abs((rotor_speeds(sim) or {0: 0})[0]) > 10, 20,
-               lambda: f'rotor speeds: {rotor_speeds(sim)}', interval=0.5)
+    poll_until(lambda: speed() > 10, 20, lambda: f'rotor speeds: {rotor_speeds(sim)}',
+               interval=0.5)
     command(sim, 0, 'nan')
-    poll_until(lambda: abs((rotor_speeds(sim) or {0: 1})[0]) < 0.5, 20,
-               lambda: f'rotor speeds: {rotor_speeds(sim)}', interval=0.5)
+    poll_until(lambda: speed() < 0.5, 20, lambda: f'rotor speeds: {rotor_speeds(sim)}',
+               interval=0.5)
+    command(sim, 0, 200)
+    poll_until(lambda: speed() == pytest.approx(200 / SLOWDOWN, abs=0.5), 20,
+               lambda: f'rotor speeds after a NaN: {rotor_speeds(sim)}', interval=0.5)
+    command(sim, 0, 0)
 
 
 def test_ros_side_topics_are_still_there(sim):
