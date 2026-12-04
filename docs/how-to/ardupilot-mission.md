@@ -54,11 +54,12 @@ landed and disarmed, so the script can be the check of a longer test.
 It needs `pymavlink`, which ArduPilot's Python environment has.
 
 Started right after `ardupilot_sitl.py`, it waits: ArduPilot takes no
-mission in its first seconds, and arms about 25 s in.
+mission in its first seconds, and arms some 35 s in.
 
 ## From MAVProxy or QGroundControl
 
-After `--upload-only`, at MAVProxy's prompt:
+With `ardupilot_sitl.py` at its prompt, upload from the third shell with
+`ardupilot_mission.py --upload-only`, then at the prompt:
 
 ```
 mode guided
@@ -66,6 +67,9 @@ arm throttle
 mode auto
 long MAV_CMD_MISSION_START
 ```
+
+The console follows it: `Mission: 1 Takeoff`, `Reached command #2` and on
+to `Mission: 6 Land` and `Disarming motors`.
 
 Or open QGroundControl; the vehicle appears by itself. In the Plan view,
 open the plan file and press Upload; back in the Fly view, slide to start
