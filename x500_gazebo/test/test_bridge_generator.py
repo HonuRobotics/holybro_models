@@ -66,8 +66,16 @@ def test_gps_part_bridges_its_fix():
 def test_geometry_only_parts_produce_nothing():
     """Parts without simulated topics add no bridge entries."""
     instances = [('battery_4s', 'battery'), ('companion_computer', 'companion'),
-                 ('gimbal_camera', 'gimbal'), ('prop_1045_ccw', 'rotor_0')]
+                 ('prop_1045_ccw', 'rotor_0')]
     assert set(entries_for({}, instances)) == ALWAYS
+
+
+def test_gimbal_camera_bridges_its_image():
+    """The gimbal camera has an image and its intrinsics, bridged lazily."""
+    entries = entries_for({}, [('gimbal_camera', 'gimbal')])
+    assert set(entries) == ALWAYS | {'/x500/gimbal/image', '/x500/gimbal/camera_info'}
+    assert entries['/x500/gimbal/image']['ros_type_name'] == 'sensor_msgs/msg/Image'
+    assert entries['/x500/gimbal/image']['lazy']
 
 
 def test_topic_and_namespace_overrides():

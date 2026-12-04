@@ -36,8 +36,7 @@
 
     <!-- Flight sensor backends: the model's <sensor>s are inert without
          them. PX4 started by itself injects these through its server.config;
-         here Gazebo is started first, so the world carries them. No render
-         sensors, so no gz-sim-sensors-system and no GPU needed. -->
+         here Gazebo is started first, so the world carries them. -->
     <plugin filename="gz-sim-imu-system"
             name="gz::sim::systems::Imu"/>
     <plugin filename="gz-sim-air-pressure-system"
@@ -46,6 +45,13 @@
             name="gz::sim::systems::Magnetometer"/>
     <plugin filename="gz-sim-navsat-system"
             name="gz::sim::systems::NavSat"/>
+
+    <!-- Renders the gimbal camera when one is fitted. Without a camera in
+         the world it starts no render engine and needs no GPU. -->
+    <plugin filename="gz-sim-sensors-system"
+            name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
 
     <!-- Geodetic origin so NavSat yields lat/lon (PX4's Zurich default). -->
     <spherical_coordinates>
