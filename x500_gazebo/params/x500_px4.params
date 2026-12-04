@@ -1,0 +1,35 @@
+# X500 parameters for PX4 SITL.
+#
+# What differs from PX4's own simulated X500, the airframe 4001_gz_x500
+# (ROMFS/px4fmu_common/init.d-posix/airframes/4001_gz_x500, PX4 v1.18.0),
+# which px4_sitl.py selects. Everything not listed here is that airframe's.
+#
+# One parameter a line: NAME VALUE, then an optional comment. px4_sitl.py
+# hands each to PX4 as PX4_PARAM_<NAME>, which PX4's startup script sets
+# after the airframe's defaults and after the parameters it saved on the
+# last run, so these win on every start.
+
+# ---- Rotor positions ------------------------------------------------------
+# For the control allocation, in PX4's body frame: x forward, y right, in
+# metres from the centre. This model's motors sit on a square, 0.17737 m out
+# on each axis (holybro_parts x500_airframe, slots rotor_0 .. rotor_3, whose
+# y is to the left: PY = -y). PX4's X500 has them at 0.13 / 0.22.
+# test_px4_params.py holds these to the model.
+CA_ROTOR0_PX   0.17737     # rotor_0, front right, counter clockwise
+CA_ROTOR0_PY   0.17737
+CA_ROTOR1_PX  -0.17737     # rotor_1, rear left, counter clockwise
+CA_ROTOR1_PY  -0.17737
+CA_ROTOR2_PX   0.17737     # rotor_2, front left, clockwise
+CA_ROTOR2_PY  -0.17737
+CA_ROTOR3_PX  -0.17737     # rotor_3, rear right, clockwise
+CA_ROTOR3_PY   0.17737
+
+# ---- Simulation -----------------------------------------------------------
+NAV_DLL_ACT    0           # DELTA: the airframe has 2. With it PX4 will not
+                           # arm until a ground station is connected
+                           # ("No connection to the GCS"), so the first
+                           # flight would need QGroundControl open. 0 lets
+                           # `commander takeoff` work by itself. Set it back
+                           # to 2 to practise losing the link.
+COM_RC_IN_MODE 4           # DELTA: no remote control is expected, so its
+                           # absence is not a failure.

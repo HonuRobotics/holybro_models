@@ -126,7 +126,7 @@ $PX4_DIR/build/px4_sitl_default/bin/px4 -h
 prints PX4's usage. If instead it says `error while loading shared
 libraries: libgz-utils.so...`, ROS was not sourced in this shell.
 
-Next: *Fly the X500 with PX4*.
+Next: [Fly the X500 with PX4](px4-first-flight.md).
 
 ## Troubleshooting
 

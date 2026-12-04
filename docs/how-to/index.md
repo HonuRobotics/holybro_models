@@ -135,3 +135,13 @@ edits, so that its topics reach Gazebo and the bridge:
 - `PART_TOPICS` in `generate_bridge_config.py`.
 
 The GPS mast is the worked example to copy from for both.
+
+## PX4
+
+With [PX4 set up](../getting-started/px4-setup.md):
+
+```{toctree}
+:maxdepth: 1
+
+px4-mission
+```

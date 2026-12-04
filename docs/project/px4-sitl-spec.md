@@ -123,7 +123,7 @@ environment:
 *Verified by (automated):* the world loads and the four PX4 topics carry
 data; the parameters file agrees with the rotor positions of the model;
 `px4_sitl.py` builds the environment PX4 needs. *(human):*
-*Fly the X500 with PX4*.
+[Fly the X500 with PX4](../getting-started/px4-first-flight.md).
 
 ### Phase 3: a mission, and tuning
 
@@ -132,7 +132,7 @@ and from a script, and the vehicle's parameters adjusted where the model
 differs from PX4's.
 
 *Verified by (automated):* the shipped mission stays above the ground and
-inside the world. *(human):* *Fly a mission*.
+inside the world. *(human):* [Fly a mission](../how-to/px4-mission.md).
 
 ### Phase 4: ROS 2, several vehicles, the launch
 
