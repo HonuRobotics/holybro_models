@@ -85,3 +85,33 @@ ros2 run x500_gazebo configure_vehicle.py \
 
 `--world` takes a world's name or its SDF file, and `--name` gives the
 instance a name of its own.
+
+## The ArduPilot variant
+
+Generated with `ardupilot:=true`, the model can be flown by
+[ArduPilot](https://ardupilot.org) in simulation. It adds three things, and
+every topic above is still there:
+
+| Added | What for |
+|---|---|
+| An IMU, 1000 Hz, no noise, in the aircraft's axes (x forward, y right, z down) | The one sensor ArduPilot reads from the model. Its GPS, barometer and compass it makes itself, from where the model is. |
+| `ArduPilotPlugin`, from `ardupilot_gazebo` | ArduPilot's end in Gazebo: it takes the motor outputs and gives back the IMU and the model's pose. |
+| The motor command bridge, `x500-motor-command-bridge-system` | The plugin publishes one number per motor, on `/<name>/rotor_<n>/cmd`, in rad/s; the motors take one command for the four. The bridge joins them. |
+
+Nothing in it carries a world's name: `model://x500_with_ardupilot` flies
+in any world that steps at 1 ms and runs the IMU system, as
+`worlds/x500_ardupilot.sdf` does. For another loadout or name, generate
+one:
+
+```bash
+ros2 run x500_gazebo configure_vehicle.py \
+  --config "$(ros2 pkg prefix --share x500_description)"/config/x500.yaml \
+  --ardupilot --out-dir $HOME/my_x500
+```
+
+Two things to know:
+
+- **The motors listen to the bridge alone.** In this variant a command
+  on `/<name>/command/motor_speed` is not heard.
+- **One autopilot a model.** `px4:=true` with `ardupilot:=true`, or `--px4`
+  with `--ardupilot`, is an error: both would command the same motors.
