@@ -71,6 +71,21 @@ def command(env, number, speed):
     assert code == 0, err
 
 
+def command_until(env, number, speed, reached):
+    """
+    Command a rotor until `reached(speeds)` holds, publishing again each time.
+
+    `gz topic` publishes once and leaves, and on a busy machine it can be
+    gone before the bridge has found it: one message is not to be relied on.
+    """
+    def tried():
+        command(env, number, speed)
+        speeds = rotor_speeds(env)
+        return bool(speeds) and reached(speeds)
+
+    poll_until(tried, 40, lambda: f'rotor speeds: {rotor_speeds(env)}', interval=0.5)
+
+
 def test_world_steps_as_arducopter_needs():
     """A 1 ms step, the IMU system, and the ArduPilot variant of the model."""
     world = ET.parse(WORLD).getroot().find('world')
@@ -102,20 +117,12 @@ def test_each_channel_turns_its_rotor(sim, number):
     Rotors 0 and 1 turn counter clockwise, 2 and 3 clockwise. Nothing but
     the bridge commands the motors here: no autopilot is running.
     """
-    command(sim, number, 300)
     wanted = 300 / SLOWDOWN * (1 if number < 2 else -1)
-
-    def turning():
-        speeds = rotor_speeds(sim)
-        return bool(speeds) and speeds[number] == pytest.approx(wanted, abs=0.5)
-
-    poll_until(turning, 20, lambda: f'rotor speeds: {rotor_speeds(sim)}', interval=0.5)
+    command_until(sim, number, 300,
+                  lambda speeds: speeds[number] == pytest.approx(wanted, abs=0.5))
     speeds = rotor_speeds(sim)
     assert [n for n in speeds if n != number and abs(speeds[n]) > 0.5] == [], speeds
-
-    command(sim, number, 0)
-    poll_until(lambda: abs((rotor_speeds(sim) or {number: 1})[number]) < 0.5, 20,
-               lambda: f'rotor speeds: {rotor_speeds(sim)}', interval=0.5)
+    command_until(sim, number, 0, lambda speeds: abs(speeds[number]) < 0.5)
 
 
 def test_a_bad_number_stops_the_rotor_and_no_more(sim):
@@ -125,19 +132,11 @@ def test_a_bad_number_stops_the_rotor_and_no_more(sim):
     Passed on to the motor as it came, a NaN would stay in it: the rotor
     would stop there too, and then never answer a command again.
     """
-    def speed():
-        return abs((rotor_speeds(sim) or {0: float('nan')})[0])
-
-    command(sim, 0, 200)
-    poll_until(lambda: speed() > 10, 20, lambda: f'rotor speeds: {rotor_speeds(sim)}',
-               interval=0.5)
-    command(sim, 0, 'nan')
-    poll_until(lambda: speed() < 0.5, 20, lambda: f'rotor speeds: {rotor_speeds(sim)}',
-               interval=0.5)
-    command(sim, 0, 200)
-    poll_until(lambda: speed() == pytest.approx(200 / SLOWDOWN, abs=0.5), 20,
-               lambda: f'rotor speeds after a NaN: {rotor_speeds(sim)}', interval=0.5)
-    command(sim, 0, 0)
+    command_until(sim, 0, 200, lambda speeds: abs(speeds[0]) > 10)
+    command_until(sim, 0, 'nan', lambda speeds: abs(speeds[0]) < 0.5)
+    command_until(sim, 0, 200,
+                  lambda speeds: speeds[0] == pytest.approx(200 / SLOWDOWN, abs=0.5))
+    command_until(sim, 0, 0, lambda speeds: abs(speeds[0]) < 0.5)
 
 
 def test_ros_side_topics_are_still_there(sim):
