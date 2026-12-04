@@ -119,7 +119,8 @@ command: ArduCopter, the JSON interface the plugin speaks, ArduPilot's
 *Verified by (automated):* the frame, the output band and the thrust curve
 of the parameters file agree with the generated model; the starter builds
 the command, for the default vehicle and for another. *(human):*
-a first flight page: takes off to 5 m, holds, turns both ways, lands and disarms.
+[Fly the X500 with ArduPilot](../getting-started/ardupilot-first-flight.md):
+takes off to 5 m, holds, turns both ways, lands and disarms.
 
 ### Phase 3: a mission
 

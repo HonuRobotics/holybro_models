@@ -1,0 +1,39 @@
+# X500 parameters for ArduCopter SITL.
+#
+# What differs from ArduPilot's own defaults for a simulated copter,
+# Tools/autotest/default_params/copter.parm (ArduPilot 4.7.1), which
+# ardupilot_sitl.py loads first. Everything not listed here is that file's,
+# or ArduCopter's default.
+#
+# One parameter a line: NAME VALUE, then an optional comment. Load it LAST:
+# sim_vehicle.py takes it with its add-param-file option, and of two files
+# that set a parameter the last wins.
+
+# ---- Frame ----------------------------------------------------------------
+# A quad in X. ArduCopter's motor 1 is front right and 2 rear left, both
+# counter clockwise; 3 front left and 4 rear right, both clockwise: the
+# order of the model's rotor slots, rotor_0 to rotor_3
+# (holybro_parts x500_airframe), so no output is remapped.
+# test_ardupilot_params.py holds this to the model.
+FRAME_CLASS      1          # quad
+FRAME_TYPE       1          # X
+
+# ---- Motor outputs --------------------------------------------------------
+# The model's ArduPilotPlugin maps 1000 to 2000 onto 0 to the propeller's
+# top speed (1000 rad/s). test_ardupilot_params.py holds the band to it.
+MOT_PWM_MIN      1000
+MOT_PWM_MAX      2000
+# The motor model's thrust is its constant times the speed squared, and the
+# speed follows the output in a straight line: thrust goes with the square
+# of the output, which is what an exponent of 1 tells ArduCopter. copter.parm
+# has 0.65, for a real propeller.
+MOT_THST_EXPO    1.0
+# What ArduCopter itself learned hovering this model (MOT_HOVER_LEARN), so a
+# first take off does not start from copter.parm's 0.39.
+MOT_THST_HOVER   0.44
+
+# ---- Gains ----------------------------------------------------------------
+# None. ArduCopter's default gains hold this model: at a hover the roll and
+# the pitch stay within half a degree. ArduPilot has a file for the real
+# X500 V2 (Tools/Frame_params/Holybro-X500v2-bdshot.param); its gains come
+# from tuning real motors and filters, and are not used here.

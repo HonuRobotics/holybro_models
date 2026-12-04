@@ -5,8 +5,8 @@ an autopilot; this page adds [ArduPilot](https://ardupilot.org), built for
 the PC ("software in the loop", SITL), so the simulated X500 can be armed,
 flown and sent on missions under ArduCopter.
 
-The X500 also flies under PX4 ([Set up PX4 SITL](px4-setup.md)). The two
-are set up apart and do not get in each other's way.
+The X500 also flies under PX4. The two are set up apart and do not get in
+each other's way: see [PX4 or ArduPilot](autopilots.md).
 
 ```{note}
 Tried on Ubuntu 26.04 with ROS 2 Lyrical and its Gazebo (Jetty), on the
@@ -152,6 +152,8 @@ takeoff 5
 
 If `arm throttle` answers with a reason instead, such as `Arm: Gyros
 inconsistent`, it was too early: wait a few seconds and type it again.
+
+Next: [Fly the X500 with ArduPilot](ardupilot-first-flight.md).
 
 ## Troubleshooting
 
