@@ -169,17 +169,56 @@
         <frame_id>${topic_ns}/${frame}</frame_id>
         <topic>${topic_base}/fix</topic>
         <always_on>1</always_on>
+        <!-- An M10 class receiver: 10 Hz, 1.5 m across and 3 m up.
+             gz-sensors adds the horizontal noise to the latitude and
+             longitude, so it is in degrees: 1.5 m is 0.0000135 degrees. -->
+        <update_rate>10</update_rate>
+        <navsat>
+          <position_sensing>
+            <horizontal><noise type="gaussian"><mean>0</mean><stddev>0.0000135</stddev></noise></horizontal>
+            <vertical><noise type="gaussian"><mean>0</mean><stddev>3.0</stddev></noise></vertical>
+          </position_sensing>
+          <velocity_sensing>
+            <horizontal><noise type="gaussian"><mean>0</mean><stddev>0.05</stddev></noise></horizontal>
+            <vertical><noise type="gaussian"><mean>0</mean><stddev>0.05</stddev></noise></vertical>
+          </velocity_sensing>
+        </navsat>
+      </sensor>
+    </xacro:sensor_link>
+  </xacro:macro>
+
+  <!-- Gimbal camera part: a camera at the part's lens frame, 1280x720 at
+       30 Hz with an 81 degree field of view (A8 mini class). Needs
+       gz-sim-sensors-system in the world (GPU). -->
+  <xacro:macro name="camera_sensor" params="name frame topic_base">
+    <xacro:sensor_link name="${name}" frame="${frame}">
+      <sensor name="${name}" type="camera">
+        <!-- The lens frame: a URDF link, so TF carries it. It is the body
+             convention, +x along the view, not the optical one. -->
+        <frame_id>${topic_ns}/${frame}</frame_id>
+        <topic>${topic_base}/image</topic>
+        <always_on>1</always_on>
         <update_rate>30</update_rate>
+        <camera>
+          <camera_info_topic>${topic_base}/camera_info</camera_info_topic>
+          <horizontal_fov>1.4137</horizontal_fov>
+          <image><width>1280</width><height>720</height></image>
+          <clip><near>0.05</near><far>500</far></clip>
+          <noise><type>gaussian</type><mean>0</mean><stddev>0.007</stddev></noise>
+          <!-- GZ_VISIBILITY_ALL (0x0FFFFFFF): the all ones default trips an
+               ogre2 warning about its reserved high bits. -->
+          <visibility_mask>268435455</visibility_mask>
+        </camera>
       </sensor>
     </xacro:sensor_link>
   </xacro:macro>
 
   <!-- Emitters for the assembly dispatcher. Per resolved part instance: a
        propeller (a part with a `drive` table) gets a motor plugin on its
-       joint, a GPS mast gets its NavSat, every other part is geometry only
-       and emits nothing here. Topic overrides come from the config entry
-       that fitted the instance. Ad hoc slots are URDF frames; nothing to
-       emit. -->
+       joint, a GPS mast gets its NavSat, a gimbal camera its camera, every
+       other part is geometry only and emits nothing here. Topic overrides
+       come from the config entry that fitted the instance. Ad hoc slots are
+       URDF frames; nothing to emit. -->
   <xacro:macro name="gz_part" params="ptype name parent xyz rpy collision joint axis info">
     <xacro:part_entry name="${name}"/>
     <xacro:property name="topic_override" value="${entry.get('gz_topic', entry.get('topic', name))}"/>
@@ -192,6 +231,9 @@
     </xacro:if>
     <xacro:if value="${ptype == 'gps_mast'}">
       <xacro:navsat_sensor name="${name}" frame="${name}_antenna" topic_base="${topic_base}"/>
+    </xacro:if>
+    <xacro:if value="${ptype == 'gimbal_camera'}">
+      <xacro:camera_sensor name="${name}" frame="${name}_lens" topic_base="${topic_base}"/>
     </xacro:if>
   </xacro:macro>
   <xacro:macro name="gz_no_slot" params="name parent xyz rpy:='0 0 0'">
@@ -234,16 +276,19 @@
     </sensor>
   </xacro:macro>
 
-  <xacro:macro name="flight_magnetometer" params="name topic frame_id:=''">
+  <!-- The noise is in the unit the world's magnetometer system reports in:
+       gauss by default, which PX4 reads (0.0001 G), and tesla where the
+       world sets use_units_gauss to false, as a ROS MagneticField is. -->
+  <xacro:macro name="flight_magnetometer" params="name topic frame_id:='' stddev:=0.0001">
     <sensor name="${name}" type="magnetometer">
       <xacro:unless value="${frame_id == ''}"><frame_id>${frame_id}</frame_id></xacro:unless>
       <topic>${topic}</topic>
       <always_on>1</always_on>
       <update_rate>100</update_rate>
       <magnetometer>
-        <x><noise type="gaussian"><stddev>0.0001</stddev></noise></x>
-        <y><noise type="gaussian"><stddev>0.0001</stddev></noise></y>
-        <z><noise type="gaussian"><stddev>0.0001</stddev></noise></z>
+        <x><noise type="gaussian"><stddev>${stddev}</stddev></noise></x>
+        <y><noise type="gaussian"><stddev>${stddev}</stddev></noise></y>
+        <z><noise type="gaussian"><stddev>${stddev}</stddev></noise></z>
       </magnetometer>
     </sensor>
   </xacro:macro>
@@ -281,8 +326,9 @@
                         frame_id="${topic_ns}/${base_name}"/>
       <xacro:flight_barometer name="air_pressure" topic="${topic_ns}/air_pressure"
                               frame_id="${topic_ns}/${base_name}"/>
+      <!-- PX4's 0.0001 G, in tesla. -->
       <xacro:flight_magnetometer name="magnetometer" topic="${topic_ns}/mag"
-                                 frame_id="${topic_ns}/${base_name}"/>
+                                 frame_id="${topic_ns}/${base_name}" stddev="0.00000001"/>
     </link>
     <joint name="flight_sensors_joint" type="fixed">
       <parent>${base_name}</parent>
