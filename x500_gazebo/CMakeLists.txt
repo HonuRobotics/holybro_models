@@ -145,6 +145,7 @@ install(PROGRAMS
   scripts/configure_vehicle.py
   scripts/px4_sitl.py
   scripts/px4_mission.py
+  scripts/ardupilot_sitl.py
   DESTINATION lib/${PROJECT_NAME})
 # Not a tool: the two above import it from beside them.
 install(FILES scripts/x500_names.py DESTINATION lib/${PROJECT_NAME})
@@ -172,6 +173,8 @@ if(BUILD_TESTING)
     NOCAPTURE)
   # ArduPilot SITL: what ArduCopter needs from this package, checked with no
   # ArduPilot around.
+  ament_add_pytest_test(test_ardupilot_params test/test_ardupilot_params.py
+    TIMEOUT 120)
   ament_add_pytest_test(test_gz_ardupilot_world test/test_gz_ardupilot_world.py
     TIMEOUT 420 NOCAPTURE)
 endif()
