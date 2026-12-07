@@ -551,3 +551,15 @@ def test_installed_ardupilot_model_matches_a_fresh_expansion():
     assert ET.canonicalize(ET.tostring(shipped), strip_text=True) == \
         ET.canonicalize(ET.tostring(fresh), strip_text=True)
     assert shipped.find('model').get('name') == 'x500'
+
+
+def test_ardupilot_instance_moves_the_port():
+    """The model listens on 9002 + 10 n, where instance n of ArduPilot sends."""
+    for instance, port in ((0, 9002), (1, 9012), (3, 9032)):
+        root, _ = xacro(MODEL_XACRO, default_config(), 'ardupilot:=true',
+                        f'ardupilot_instance:={instance}')
+        plugin, = plugins_named(root, 'ArduPilotPlugin')
+        assert plugin.findtext('fdm_port_in') == str(port)
+    # The number means nothing without the variant.
+    plain, plain_text = xacro(MODEL_XACRO, default_config())
+    assert xacro(MODEL_XACRO, default_config(), 'ardupilot_instance:=2')[1] == plain_text

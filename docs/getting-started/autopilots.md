@@ -16,6 +16,7 @@ default model.
 | World | `x500_px4.sdf`, 4 ms step | `x500_ardupilot.sdf`, 1 ms step |
 | Parameters | `params/x500_px4.params` | `params/x500_ardupilot.params` |
 | Start it | `px4_sitl.py` | `ardupilot_sitl.py` |
+| With the launch | | `sim.launch.xml ardupilot:=true` ([page](../how-to/ardupilot-launch.md)) |
 | Reads from Gazebo | an IMU, a barometer, a compass and a GPS of its own | an IMU and the model's pose; the rest it simulates itself |
 | Tied to the world's name | yes: the name is in its sensor topics | no |
 | Ground station port | UDP 14550 | UDP 14550 |
@@ -35,6 +36,8 @@ topics. Whichever flies it, it is the same vehicle.
   `setup-ardupilot.sh` in ArduPilot's.
 - **One ground station port.** Both send to QGroundControl on UDP 14550.
   Flying one of each at once, give one of them another port.
+- **One of each in one world** works: see
+  [ArduPilot with the launch](../how-to/ardupilot-launch.md#one-of-each-autopilot).
 - **The model's sensors and ArduPilot.** A change to the model's GPS,
   barometer or compass reaches ROS 2 and PX4, not ArduPilot, which makes
   its own from where the model is.
