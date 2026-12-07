@@ -412,3 +412,142 @@ def test_installed_px4_model_matches_a_fresh_expansion():
     assert {n: s.findtext('topic') for n, s in px4_sensors(shipped).items()} == \
         {n: s.findtext('topic') for n, s in px4_sensors(fresh).items()}
     assert shipped.find('model').get('name') == 'x500'
+
+
+# ---- ArduPilot SITL variant ------------------------------------------------
+
+ARDUPILOT_MOTORS = 'x500-motor-command-bridge-system'
+
+
+def plugins_named(root, filename):
+    """Return the plugins of a parsed model loaded from one file."""
+    return [p for p in root.iter('plugin') if p.get('filename') == filename]
+
+
+def mentions_of(root, word):
+    """Return what in a parsed model names a word: tags, attributes and text."""
+    found = []
+    for element in root.iter():
+        for text in (element.tag, element.text, *element.attrib, *element.attrib.values()):
+            if text and word in text.lower():
+                found.append(f'<{element.tag}>: {text.strip()}')
+    return found
+
+
+def test_ardupilot_variant_is_additive():
+    """ardupilot:=false generates what it always did; true only adds to it."""
+    plain, plain_text = xacro(MODEL_XACRO, default_config())
+    explicit, explicit_text = xacro(MODEL_XACRO, default_config(), 'ardupilot:=false')
+    assert plain_text == explicit_text
+    # Parsed, so comments do not count: they may name ArduPilot freely.
+    assert not mentions_of(plain, 'ardupilot'), \
+        'the default model has something of ArduPilot in it'
+
+    variant, _ = xacro(MODEL_XACRO, default_config(), 'ardupilot:=true')
+    before = {s.get('name'): s.findtext('topic') for s in plain.iter('sensor')}
+    after = {s.get('name'): s.findtext('topic') for s in variant.iter('sensor')}
+    assert before.items() <= after.items(), \
+        'the variant lost or moved a sensor of the default model'
+    assert set(after) - set(before) == {'ardupilot_imu'}
+    assert len(motor_plugins(variant)) == len(motor_plugins(plain))
+    assert len(plugins_named(variant, 'ArduPilotPlugin')) == 1
+    assert len(plugins_named(variant, ARDUPILOT_MOTORS)) == 1
+
+
+def test_each_autopilot_keeps_to_its_own_variant():
+    """The PX4 model has nothing of ArduPilot, nor the ArduPilot model of PX4."""
+    px4, _ = xacro(MODEL_XACRO, default_config(), 'px4:=true')
+    ardupilot, _ = xacro(MODEL_XACRO, default_config(), 'ardupilot:=true')
+    assert not mentions_of(px4, 'ardupilot')
+    assert not mentions_of(ardupilot, 'px4')
+
+
+def test_one_autopilot_a_model():
+    """Both switches at once are refused, with a message that says why."""
+    with tempfile.NamedTemporaryFile('w', suffix='.yaml') as f:
+        f.write(default_config())
+        f.flush()
+        out = subprocess.run(
+            ['xacro', str(MODEL_XACRO), f'config_file:={f.name}', 'px4:=true',
+             'ardupilot:=true'], capture_output=True, text=True, timeout=60)
+    assert out.returncode != 0
+    assert 'one autopilot' in out.stderr
+
+
+def test_ardupilot_channels_drive_the_rotors():
+    """
+    Channel n is rotor n, all the way to its motor.
+
+    ArduPilotPlugin publishes channel n on the topic the bridge reads as
+    actuator n, which is the motor plugin's own number; the channel's full
+    scale is that motor's top speed.
+    """
+    for name in ('x500', 'uav_a'):
+        config = default_config().replace(
+            'topic_namespace: x500', f'topic_namespace: {name}')
+        root, _ = xacro(MODEL_XACRO, config, 'ardupilot:=true')
+        plugin, = plugins_named(root, 'ArduPilotPlugin')
+        bridge, = plugins_named(root, ARDUPILOT_MOTORS)
+        top_speed = {int(p.findtext('motorNumber')): float(p.findtext('maxRotVelocity'))
+                     for p in motor_plugins(root)}
+        joint = {int(p.findtext('motorNumber')): p.findtext('jointName')
+                 for p in motor_plugins(root)}
+        assert sorted(top_speed) == [0, 1, 2, 3]
+
+        controls = {int(c.get('channel')): c for c in plugin.findall('control')}
+        assert sorted(controls) == [0, 1, 2, 3]
+        topics = {int(t.get('actuator')): t.text for t in bridge.findall('command_topic')}
+        assert sorted(topics) == [0, 1, 2, 3]
+        for number, control in controls.items():
+            assert control.findtext('type') == 'COMMAND'
+            assert control.findtext('cmd_topic') == f'/{name}/rotor_{number}/cmd'
+            assert control.findtext('cmd_topic') == topics[number]
+            assert control.findtext('jointName') == joint[number]
+            # 1000 to 2000 onto 0 to the top speed, in a straight line.
+            assert float(control.findtext('servo_min')) == 1000
+            assert float(control.findtext('servo_max')) == 2000
+            assert float(control.findtext('offset')) == 0
+            assert float(control.findtext('multiplier')) == top_speed[number]
+
+
+def test_ardupilot_bridge_comes_before_the_motors():
+    """The bridge is loaded before the motor plugins, which read what it writes."""
+    root, _ = xacro(MODEL_XACRO, default_config(), 'ardupilot:=true')
+    order = [p.get('filename') for p in root.find('model').findall('plugin')]
+    first_motor = order.index('gz-sim-multicopter-motor-model-system')
+    assert order.index(ARDUPILOT_MOTORS) < first_motor
+
+
+def test_ardupilot_imu_is_the_one_the_plugin_reads():
+    """
+    The IMU ArduPilotPlugin names exists, in the aircraft's axes, at 1000 Hz.
+
+    The plugin takes the sensor's default topic, so the sensor must not name
+    one; and it takes the readings as they come, so the sensor is rolled half
+    a turn: x forward, y right, z down.
+    """
+    root, _ = xacro(MODEL_XACRO, default_config(), 'ardupilot:=true')
+    plugin, = plugins_named(root, 'ArduPilotPlugin')
+    link_name, sensor_name = plugin.findtext('imuName').split('::')
+    link, = [li for li in root.iter('link') if li.get('name') == link_name]
+    sensor, = [s for s in link.findall('sensor') if s.get('name') == sensor_name]
+    assert sensor.get('type') == 'imu'
+    assert sensor.find('topic') is None
+    assert sensor.findtext('update_rate') == '1000'
+    pose = sensor.find('pose')
+    assert pose.get('degrees') == 'true'
+    assert [float(v) for v in pose.text.split()] == [0, 0, 0, 180, 0, 0]
+    assert plugin.findtext('lock_step') == '1'
+    assert plugin.findtext('fdm_port_in') == '9002'
+
+
+def test_installed_ardupilot_model_matches_a_fresh_expansion():
+    """model://x500_with_ardupilot is the shipped config with ardupilot:=true."""
+    installed = GZ_SHARE / 'models' / 'x500_with_ardupilot'
+    config = ET.parse(installed / 'model.config').getroot()
+    assert config.findtext('name') == 'x500_with_ardupilot'
+    shipped = ET.parse(installed / 'model.sdf').getroot()
+    fresh, _ = xacro(MODEL_XACRO, default_config(), 'ardupilot:=true')
+    assert ET.canonicalize(ET.tostring(shipped), strip_text=True) == \
+        ET.canonicalize(ET.tostring(fresh), strip_text=True)
+    assert shipped.find('model').get('name') == 'x500'

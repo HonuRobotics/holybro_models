@@ -6,6 +6,37 @@ find_package(xacro REQUIRED)
 find_package(x500_description REQUIRED)
 find_package(holybro_parts REQUIRED)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
+# For the one compiled target, the motor command bridge of the ArduPilot
+# variant.
+find_package(gz_sim_vendor REQUIRED)
+find_package(gz-sim REQUIRED)
+find_package(gz_plugin_vendor REQUIRED)
+find_package(gz-plugin REQUIRED COMPONENTS register)
+find_package(gz_transport_vendor REQUIRED)
+find_package(gz-transport REQUIRED)
+find_package(gz_msgs_vendor REQUIRED)
+find_package(gz-msgs REQUIRED)
+
+if(NOT CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 17)
+  set(CMAKE_CXX_STANDARD_REQUIRED ON)
+endif()
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+
+# The motor command bridge: joins the one number per motor that
+# ArduPilotPlugin publishes into the one command the motor models take.
+# Only the ArduPilot variant of the model loads it.
+add_library(x500-motor-command-bridge-system SHARED
+  src/motor_command_bridge.cpp)
+target_link_libraries(x500-motor-command-bridge-system PRIVATE
+  gz-sim::core
+  gz-plugin::register
+  gz-transport::core
+  gz-msgs::core)
+install(TARGETS x500-motor-command-bridge-system
+  LIBRARY DESTINATION lib RUNTIME DESTINATION bin)
 
 # Put this package's models dir on GZ_SIM_RESOURCE_PATH so model://x500
 # (the composed model, installed under share/x500_gazebo/models/x500)
@@ -14,6 +45,9 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 # source checkout has a directory called x500_gazebo.
 ament_environment_hooks("hooks/resource_paths.dsv.in")
 ament_environment_hooks("hooks/resource_paths.sh.in")
+# And its lib dir on GZ_SIM_SYSTEM_PLUGIN_PATH, for the motor command bridge.
+ament_environment_hooks("hooks/plugin_path.dsv.in")
+ament_environment_hooks("hooks/plugin_path.sh.in")
 
 install(DIRECTORY
   launch
@@ -86,6 +120,25 @@ add_custom_command(
 add_custom_target(${PROJECT_NAME}_px4_model ALL DEPENDS ${px4_sdf})
 install(FILES ${px4_sdf} models/x500_with_px4/model.config
   DESTINATION share/${PROJECT_NAME}/models/x500_with_px4)
+
+# The ArduPilot flavoured model: the same source expanded with
+# ardupilot:=true, which adds the autopilot's IMU, the ArduPilotPlugin and
+# the motor command bridge. It carries no world name, so this one copy
+# serves any world; configure_vehicle.py --ardupilot generates one for
+# another loadout or name.
+set(ardupilot_sdf ${CMAKE_CURRENT_BINARY_DIR}/ardupilot/model.sdf)
+add_custom_command(
+  OUTPUT ${ardupilot_sdf}
+  COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/ardupilot
+  COMMAND xacro ${CMAKE_CURRENT_SOURCE_DIR}/model.sdf.xacro
+          config_file:=${vehicle_config} ardupilot:=true
+          -o ${ardupilot_sdf}
+  DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/model.sdf.xacro ${vehicle_config}
+          ${desc_urdf}
+  COMMENT "Expanding model.sdf.xacro with ardupilot:=true")
+add_custom_target(${PROJECT_NAME}_ardupilot_model ALL DEPENDS ${ardupilot_sdf})
+install(FILES ${ardupilot_sdf} models/x500_with_ardupilot/model.config
+  DESTINATION share/${PROJECT_NAME}/models/x500_with_ardupilot)
 install(FILES model.sdf.xacro DESTINATION share/${PROJECT_NAME})
 install(PROGRAMS
   scripts/generate_bridge_config.py
@@ -117,6 +170,10 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_px4_mission test/test_px4_mission.py TIMEOUT 120)
   ament_add_pytest_test(test_gz_px4_world test/test_gz_px4_world.py TIMEOUT 420
     NOCAPTURE)
+  # ArduPilot SITL: what ArduCopter needs from this package, checked with no
+  # ArduPilot around.
+  ament_add_pytest_test(test_gz_ardupilot_world test/test_gz_ardupilot_world.py
+    TIMEOUT 420 NOCAPTURE)
 endif()
 
 ament_package()
