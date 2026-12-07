@@ -1,0 +1,551 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Set up ArduPilot SITL &mdash; Holybro Models lyrical documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/honu.css?v=44af46ee" />
+
+  
+    <link rel="shortcut icon" href="../_static/honu-robotics-favicon.svg"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=46f74c5b"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Vehicles" href="../vehicles/index.html" />
+    <link rel="prev" title="Fly the X500 with PX4" href="px4-first-flight.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Holybro Models
+              <img src="../_static/honu-robotics-white-logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Getting started</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="requirements.html">Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installation.html">Installation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="installation.html#from-source">From source</a></li>
+<li class="toctree-l3"><a class="reference internal" href="installation.html#from-ros-packages-debs">From ROS packages (debs)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="first-simulation.html">First simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="px4-setup.html">Set up PX4 SITL</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="px4-setup.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l3"><a class="reference internal" href="px4-setup.html#what-gets-installed">What gets installed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="px4-setup.html#get-the-sources">Get the sources</a></li>
+<li class="toctree-l3"><a class="reference internal" href="px4-setup.html#the-python-environment">The Python environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="px4-setup.html#turn-on-the-ros-2-link-for-lyrical">Turn on the ROS 2 link for Lyrical</a></li>
+<li class="toctree-l3"><a class="reference internal" href="px4-setup.html#build">Build</a></li>
+<li class="toctree-l3"><a class="reference internal" href="px4-setup.html#environment">Environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="px4-setup.html#check-it">Check it</a></li>
+<li class="toctree-l3"><a class="reference internal" href="px4-setup.html#troubleshooting">Troubleshooting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="px4-setup.html#reference">Reference</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="px4-setup.html#why-this-release">Why this release</a></li>
+<li class="toctree-l4"><a class="reference internal" href="px4-setup.html#why-a-line-in-a-board-file">Why a line in a board file</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="px4-first-flight.html">Fly the X500 with PX4</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="px4-first-flight.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l3"><a class="reference internal" href="px4-first-flight.html#steps">Steps</a></li>
+<li class="toctree-l3"><a class="reference internal" href="px4-first-flight.html#with-a-ground-station">With a ground station</a></li>
+<li class="toctree-l3"><a class="reference internal" href="px4-first-flight.html#things-to-know">Things to know</a></li>
+<li class="toctree-l3"><a class="reference internal" href="px4-first-flight.html#what-px4-sitl-py-does">What <code class="docutils literal notranslate"><span class="pre">px4_sitl.py</span></code> does</a></li>
+<li class="toctree-l3"><a class="reference internal" href="px4-first-flight.html#troubleshooting">Troubleshooting</a></li>
+</ul>
+</li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Set up ArduPilot SITL</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#prerequisites">Prerequisites</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#what-gets-installed">What gets installed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#get-the-sources">Get the sources</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#build-the-plugin">Build the plugin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#build-arducopter">Build ArduCopter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#environment">Environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#check-it">Check it</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#troubleshooting">Troubleshooting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#reference">Reference</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#why-these-versions">Why these versions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#why-an-environment-of-its-own">Why an environment of its own</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#why-not-ardupilot-s-installer">Why not ArduPilot’s installer</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../vehicles/index.html">Vehicles</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../vehicles/x500/index.html">X500</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../vehicles/x500/running.html">Running the simulation</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/running.html#choosing-the-world">Choosing the world</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/running.html#in-rviz">In RViz</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../vehicles/x500/actuators.html">Actuators</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/actuators.html#available-actuators">Available actuators</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/actuators.html#actuators-ros-api">Actuators ROS API</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/actuators.html#gazebo-transport-api">Gazebo transport API</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../vehicles/x500/sensors.html">Sensors</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/sensors.html#available-sensors">Available sensors</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/sensors.html#sensors-ros-api">Sensors ROS API</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../vehicles/x500/sensors.html#flight-sensors">Flight sensors</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../vehicles/x500/sensors.html#gps">GPS</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../vehicles/x500/sensors.html#gimbal-camera">Gimbal camera</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/sensors.html#the-px4-variant">The PX4 variant</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../vehicles/x500/configuration.html">Configuration</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/configuration.html#payload">Payload</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../vehicles/x500/visual_asset_commission.html">Visual asset commission</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/visual_asset_commission.html#datums">Datums</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/visual_asset_commission.html#deviations-from-the-profile">Deviations from the profile</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../vehicles/x500/index.html#the-default-vehicle">The default vehicle</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/index.html">How to guides</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../how-to/index.html#change-the-loadout">Change the loadout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../how-to/index.html#generate-the-artifacts-yourself">Generate the artifacts yourself</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../how-to/index.html#several-vehicles">Several vehicles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../how-to/index.html#add-a-part">Add a part</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../how-to/index.html#px4">PX4</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../how-to/px4-mission.html">Fly a mission with PX4</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/px4-mission.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/px4-mission.html#the-mission">The mission</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/px4-mission.html#from-a-script">From a script</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/px4-mission.html#from-qgroundcontrol">From QGroundControl</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/px4-mission.html#your-own-mission">Your own mission</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/px4-mission.html#things-to-know">Things to know</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/px4-mission.html#troubleshooting">Troubleshooting</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reference/index.html#config-schema">Config schema</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../reference/index.html#fitting-a-part">Fitting a part</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/index.html#ad-hoc-slots">Ad hoc slots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/index.html#errors">Errors</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/index.html#parts-catalog">Parts catalog</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/index.html#topics">Topics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/index.html#packages">Packages</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../design/index.html">Design</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../design/index.html#parts">Parts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../design/index.html#assembly">Assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../design/index.html#gazebo">Gazebo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../design/index.html#shared-machinery">Shared machinery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../design/index.html#assets">Assets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../project/index.html">Project</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../project/index.html#contributing">Contributing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../project/index.html#releases">Releases</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../project/index.html#specs">Specs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../project/px4-sitl-spec.html">PX4 SITL spec</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../project/px4-sitl-spec.html#decisions">Decisions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../project/px4-sitl-spec.html#how-px4-meets-gazebo">How PX4 meets Gazebo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../project/px4-sitl-spec.html#phases">Phases</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../project/px4-sitl-spec.html#prerequisites-assumptions-and-constraints">Prerequisites, assumptions and constraints</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../project/px4-sitl-spec.html#phase-0-toolchain-and-a-setup-page">Phase 0: toolchain and a setup page</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../project/px4-sitl-spec.html#phase-1-the-px4-variant-of-the-model">Phase 1: the PX4 variant of the model</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../project/px4-sitl-spec.html#phase-2-world-parameters-first-flight">Phase 2: world, parameters, first flight</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../project/px4-sitl-spec.html#phase-3-a-mission-and-tuning">Phase 3: a mission, and tuning</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../project/px4-sitl-spec.html#phase-4-ros-2-several-vehicles-the-launch">Phase 4: ROS 2, several vehicles, the launch</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../project/ardupilot-sitl-spec.html">ArduPilot SITL spec</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../project/ardupilot-sitl-spec.html#decisions">Decisions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../project/ardupilot-sitl-spec.html#how-ardupilot-meets-gazebo">How ArduPilot meets Gazebo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../project/ardupilot-sitl-spec.html#phases">Phases</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../project/ardupilot-sitl-spec.html#prerequisites-assumptions-and-constraints">Prerequisites, assumptions and constraints</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../project/ardupilot-sitl-spec.html#phase-0-toolchain-a-setup-page-and-this-spec">Phase 0: toolchain, a setup page and this spec</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../project/ardupilot-sitl-spec.html#phase-1-the-ardupilot-variant-of-the-model">Phase 1: the ArduPilot variant of the model</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../project/ardupilot-sitl-spec.html#phase-2-parameters-a-starter-first-flight">Phase 2: parameters, a starter, first flight</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../project/ardupilot-sitl-spec.html#phase-3-a-mission">Phase 3: a mission</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../project/ardupilot-sitl-spec.html#phase-4-the-launch-several-vehicles-both-at-once">Phase 4: the launch, several vehicles, both at once</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Holybro Models</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Getting started</a></li>
+      <li class="breadcrumb-item active">Set up ArduPilot SITL</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/HonuRobotics/holybro_models/blob/lyrical/docs/getting-started/ardupilot-setup.md" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="set-up-ardupilot-sitl">
+<h1>Set up ArduPilot SITL<a class="headerlink" href="#set-up-ardupilot-sitl" title="Link to this heading"></a></h1>
+<p>Optional. The X500 simulates and takes motor commands from ROS 2 without
+an autopilot; this page adds <a class="reference external" href="https://ardupilot.org">ArduPilot</a>, built for
+the PC (“software in the loop”, SITL), so the simulated X500 can be armed,
+flown and sent on missions under ArduCopter.</p>
+<p>The X500 also flies under PX4 (<a class="reference internal" href="px4-setup.html"><span class="std std-doc">Set up PX4 SITL</span></a>). The two
+are set up apart and do not get in each other’s way.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Tried on Ubuntu 26.04 with ROS 2 Lyrical and its Gazebo (Jetty), on the
+computer itself, not inside the
+<a class="reference external" href="https://github.com/HonuRobotics/drydock">drydock</a> container. The steps are
+those of <code class="docutils literal notranslate"><span class="pre">bluerobotics_models</span></code>, which sets up the same ArduPilot for the
+BlueBoat and the BlueROV2: one installation serves the three vehicles.</p>
+</div>
+<section id="prerequisites">
+<h2>Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="installation.html"><span class="std std-doc">Install the models</span></a> into a colcon workspace; <code class="docutils literal notranslate"><span class="pre">~/ws</span></code> below.
+Then the system packages ArduPilot is built with:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>build-essential<span class="w"> </span>ccache<span class="w"> </span>g++<span class="w"> </span>gawk<span class="w"> </span>git<span class="w"> </span>make<span class="w"> </span>wget<span class="w"> </span>libtool<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>libxml2-dev<span class="w"> </span>libxslt1-dev<span class="w"> </span>python3-dev<span class="w"> </span>python3-pip<span class="w"> </span>python3-venv<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>python3-setuptools<span class="w"> </span>python3-numpy<span class="w"> </span>python3-pyparsing<span class="w"> </span>python3-psutil<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>python3-pexpect
+</pre></div>
+</div>
+<p>ArduPilot’s own installer is not used here: see
+<a class="reference internal" href="#why-not-ardupilot-s-installer">Why not ArduPilot’s installer</a>.</p>
+</section>
+<section id="what-gets-installed">
+<h2>What gets installed<a class="headerlink" href="#what-gets-installed" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Piece</p></th>
+<th class="head"><p>What it is</p></th>
+<th class="head"><p>How</p></th>
+<th class="head"><p>Where</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>ArduPilot</p></td>
+<td><p>the flight code, built as a PC program, <code class="docutils literal notranslate"><span class="pre">arducopter</span></code>, and <code class="docutils literal notranslate"><span class="pre">sim_vehicle.py</span></code>, which starts it</p></td>
+<td><p>source, <code class="docutils literal notranslate"><span class="pre">waf</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">~/ws/thirdparty/ardupilot</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ardupilot_gazebo</span></code></p></td>
+<td><p>a Gazebo plugin, <code class="docutils literal notranslate"><span class="pre">ArduPilotPlugin</span></code>, that the model loads and ArduPilot talks to</p></td>
+<td><p>source, <code class="docutils literal notranslate"><span class="pre">cmake</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">~/ws/thirdparty/ardupilot_gazebo</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>A Python environment</p></td>
+<td><p>MAVProxy, ArduPilot’s command line ground station, and what it needs</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">venv</span></code> and <code class="docutils literal notranslate"><span class="pre">pip</span></code></p></td>
+<td><p>inside the ArduPilot checkout</p></td>
+</tr>
+<tr class="row-odd"><td><p>QGroundControl</p></td>
+<td><p>a ground station with a map</p></td>
+<td><p>AppImage download</p></td>
+<td><p>anywhere; optional</p></td>
+</tr>
+</tbody>
+</table>
+<p>Unlike PX4, something is added to Gazebo: the plugin. This repository adds
+the rest, a variant of the model that loads it.</p>
+</section>
+<section id="get-the-sources">
+<h2>Get the sources<a class="headerlink" href="#get-the-sources" title="Link to this heading"></a></h2>
+<p>ArduPilot is pinned to the release <code class="docutils literal notranslate"><span class="pre">Copter-4.7.1</span></code>, and the plugin to one
+commit:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mkdir<span class="w"> </span>-p<span class="w"> </span>~/ws/thirdparty
+<span class="nb">cd</span><span class="w"> </span>~/ws/thirdparty
+git<span class="w"> </span>clone<span class="w"> </span>https://github.com/ArduPilot/ardupilot.git
+git<span class="w"> </span>-C<span class="w"> </span>ardupilot<span class="w"> </span>checkout<span class="w"> </span>Copter-4.7.1
+git<span class="w"> </span>-C<span class="w"> </span>ardupilot<span class="w"> </span>submodule<span class="w"> </span>update<span class="w"> </span>--init<span class="w"> </span>--recursive
+
+git<span class="w"> </span>clone<span class="w"> </span>https://github.com/ArduPilot/ardupilot_gazebo.git
+git<span class="w"> </span>-C<span class="w"> </span>ardupilot_gazebo<span class="w"> </span>checkout<span class="w"> </span>f116b03552d05c8d0b0bed5ed67033a1183121d1
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Copter-4.7.1</span></code> and <code class="docutils literal notranslate"><span class="pre">Rover-4.7.1</span></code> are the same commit: a checkout made for
+the BlueBoat is the right one already.</p>
+</section>
+<section id="build-the-plugin">
+<h2>Build the plugin<a class="headerlink" href="#build-the-plugin" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span>/opt/ros/lyrical/setup.bash
+<span class="nb">cd</span><span class="w"> </span>~/ws/thirdparty/ardupilot_gazebo
+<span class="nb">export</span><span class="w"> </span><span class="nv">GZ_VERSION</span><span class="o">=</span>jetty
+cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span>build<span class="w"> </span>-DCMAKE_BUILD_TYPE<span class="o">=</span>RelWithDebInfo
+cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span>-j<span class="k">$(</span>nproc<span class="k">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">GZ_VERSION=jetty</span></code> is needed: without it the plugin looks for an older
+Gazebo. It leaves <code class="docutils literal notranslate"><span class="pre">build/libArduPilotPlugin.so</span></code>.</p>
+</section>
+<section id="build-arducopter">
+<h2>Build ArduCopter<a class="headerlink" href="#build-arducopter" title="Link to this heading"></a></h2>
+<p>MAVProxy is not an Ubuntu package and Ubuntu’s own Python takes nothing
+from <code class="docutils literal notranslate"><span class="pre">pip</span></code>, so it goes in an environment of its own, which sees the system’s
+packages too:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>~/ws/thirdparty/ardupilot
+python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>--system-site-packages<span class="w"> </span>venv-ardupilot
+<span class="nb">source</span><span class="w"> </span>venv-ardupilot/bin/activate
+pip<span class="w"> </span>install<span class="w"> </span>MAVProxy<span class="w"> </span>future
+
+./waf<span class="w"> </span>configure<span class="w"> </span>--board<span class="w"> </span>sitl
+./waf<span class="w"> </span>copter
+</pre></div>
+</div>
+<p>It leaves <code class="docutils literal notranslate"><span class="pre">build/sitl/bin/arducopter</span></code>.</p>
+</section>
+<section id="environment">
+<h2>Environment<a class="headerlink" href="#environment" title="Link to this heading"></a></h2>
+<p>One script to source in every shell that runs ArduPilot or a world with an
+ArduPilot model, after the workspace. Save this as
+<code class="docutils literal notranslate"><span class="pre">~/ws/thirdparty/setup-ardupilot.sh</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Source before running gz sim or ArduPilot SITL, after the colcon workspace.</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">ARDUPILOT_DIR</span><span class="o">=</span><span class="nv">$HOME</span>/ws/thirdparty/ardupilot
+<span class="nv">AP_GZ</span><span class="o">=</span><span class="nv">$HOME</span>/ws/thirdparty/ardupilot_gazebo
+
+<span class="c1"># The environment first: activating it puts PATH back as it was.</span>
+<span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$VIRTUAL_ENV</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"</span><span class="nv">$ARDUPILOT_DIR</span><span class="s2">/venv-ardupilot"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="o">||</span><span class="w"> </span>.<span class="w"> </span><span class="s2">"</span><span class="nv">$ARDUPILOT_DIR</span><span class="s2">/venv-ardupilot/bin/activate"</span>
+
+<span class="nb">export</span><span class="w"> </span><span class="nv">GZ_VERSION</span><span class="o">=</span>jetty
+<span class="nb">export</span><span class="w"> </span><span class="nv">GZ_SIM_SYSTEM_PLUGIN_PATH</span><span class="o">=</span><span class="nv">$AP_GZ</span>/build<span class="si">${</span><span class="nv">GZ_SIM_SYSTEM_PLUGIN_PATH</span><span class="p">:+:</span><span class="nv">$GZ_SIM_SYSTEM_PLUGIN_PATH</span><span class="si">}</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">GZ_SIM_RESOURCE_PATH</span><span class="o">=</span><span class="nv">$AP_GZ</span>/models:<span class="nv">$AP_GZ</span>/worlds<span class="si">${</span><span class="nv">GZ_SIM_RESOURCE_PATH</span><span class="p">:+:</span><span class="nv">$GZ_SIM_RESOURCE_PATH</span><span class="si">}</span>
+
+<span class="k">case</span><span class="w"> </span><span class="s2">":</span><span class="nv">$PATH</span><span class="s2">:"</span><span class="w"> </span><span class="k">in</span>
+<span class="w">  </span>*<span class="s2">":</span><span class="nv">$ARDUPILOT_DIR</span><span class="s2">/Tools/autotest:"</span>*<span class="o">)</span><span class="w"> </span><span class="p">;;</span>
+<span class="w">  </span>*<span class="o">)</span><span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$ARDUPILOT_DIR</span><span class="s2">/Tools/autotest:</span><span class="nv">$PATH</span><span class="s2">"</span><span class="w"> </span><span class="p">;;</span>
+<span class="k">esac</span>
+</pre></div>
+</div>
+<p>and source both:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span>~/ws/install/setup.bash
+<span class="nb">source</span><span class="w"> </span>~/ws/thirdparty/setup-ardupilot.sh
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">ARDUPILOT_DIR</span></code> is where this repository’s tools look for ArduPilot.</p>
+</section>
+<section id="check-it">
+<h2>Check it<a class="headerlink" href="#check-it" title="Link to this heading"></a></h2>
+<p>ArduPilot’s own quadcopter, the Iris, before ours. Two shells, both with
+the two files sourced. In the first:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>gz<span class="w"> </span>sim<span class="w"> </span>-r<span class="w"> </span>iris_runway.sdf
+</pre></div>
+</div>
+<p>In the second:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sim_vehicle.py<span class="w"> </span>-v<span class="w"> </span>ArduCopter<span class="w"> </span>-f<span class="w"> </span>gazebo-iris<span class="w"> </span>--model<span class="w"> </span>JSON<span class="w"> </span>--console<span class="w"> </span>--map<span class="w"> </span>-w
+</pre></div>
+</div>
+<p>It prints <code class="docutils literal notranslate"><span class="pre">Using</span> <span class="pre">defaults</span> <span class="pre">from</span></code> and two files, <code class="docutils literal notranslate"><span class="pre">copter.parm</span></code> and
+<code class="docutils literal notranslate"><span class="pre">gazebo-iris.parm</span></code>: the frame <code class="docutils literal notranslate"><span class="pre">gazebo-iris</span></code> brings the Iris’s parameters.</p>
+<p>Wait for <code class="docutils literal notranslate"><span class="pre">EKF3</span> <span class="pre">IMU0</span> <span class="pre">origin</span> <span class="pre">set</span></code> in the console, about 25 s, and ten
+seconds more. Then at the prompt:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">mode</span> <span class="n">guided</span>
+<span class="n">arm</span> <span class="n">throttle</span>
+<span class="n">takeoff</span> <span class="mi">5</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">arm</span> <span class="pre">throttle</span></code> answers <code class="docutils literal notranslate"><span class="pre">ARMED</span></code>, and the Iris climbs to 5 m and holds there.
+<code class="docutils literal notranslate"><span class="pre">mode</span> <span class="pre">land</span></code> brings it down, and it ends with <code class="docutils literal notranslate"><span class="pre">DISARMED</span></code>.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">arm</span> <span class="pre">throttle</span></code> answers with a reason instead, such as <code class="docutils literal notranslate"><span class="pre">Arm:</span> <span class="pre">Gyros</span> <span class="pre">inconsistent</span></code>, it was too early: wait a few seconds and type it again.</p>
+</section>
+<section id="troubleshooting">
+<h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading"></a></h2>
+<p><strong><code class="docutils literal notranslate"><span class="pre">Could</span> <span class="pre">not</span> <span class="pre">find</span> <span class="pre">a</span> <span class="pre">package</span> <span class="pre">configuration</span> <span class="pre">file</span> <span class="pre">provided</span> <span class="pre">by</span> <span class="pre">&quot;gz-cmake3&quot;</span></code>
+building the plugin</strong>: <code class="docutils literal notranslate"><span class="pre">GZ_VERSION</span></code> is not <code class="docutils literal notranslate"><span class="pre">jetty</span></code> in that shell.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">gstreamer-1.0</span></code> not found building the plugin</strong>: its camera plugin needs
+GStreamer’s development packages, whether or not you use it:
+<code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">apt</span> <span class="pre">install</span> <span class="pre">libgstreamer1.0-dev</span> <span class="pre">libgstreamer-plugins-base1.0-dev</span></code>.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">sim_vehicle.py:</span> <span class="pre">command</span> <span class="pre">not</span> <span class="pre">found</span></code></strong>: <code class="docutils literal notranslate"><span class="pre">setup-ardupilot.sh</span></code> is not sourced
+in this shell.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">such</span> <span class="pre">file</span> <span class="pre">or</span> <span class="pre">directory:</span> <span class="pre">'mavproxy.py'</span></code></strong>, or <strong><code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">module</span> <span class="pre">named</span> <span class="pre">'future'</span></code></strong>: the environment lacks its packages. With it active,
+<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">MAVProxy</span> <span class="pre">future</span></code>.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">E:</span> <span class="pre">Unable</span> <span class="pre">to</span> <span class="pre">locate</span> <span class="pre">package</span> <span class="pre">python3-argparse</span></code></strong>, or <strong><code class="docutils literal notranslate"><span class="pre">error:</span> <span class="pre">externally-managed-environment</span></code></strong>: that is ArduPilot’s installer, which
+this page does not use. Follow <a class="reference internal" href="#prerequisites">Prerequisites</a> and
+<a class="reference internal" href="#build-arducopter">Build ArduCopter</a> instead.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">JSON</span> <span class="pre">sensor</span> <span class="pre">message</span> <span class="pre">received,</span> <span class="pre">resending</span> <span class="pre">servos</span></code>, over and over</strong>:
+ArduPilot is running and nothing answers it. Gazebo is not running, is
+paused, or the model in it has no <code class="docutils literal notranslate"><span class="pre">ArduPilotPlugin</span></code>: check that
+<code class="docutils literal notranslate"><span class="pre">GZ_SIM_SYSTEM_PLUGIN_PATH</span></code> has <code class="docutils literal notranslate"><span class="pre">ardupilot_gazebo/build</span></code> in the shell that
+started Gazebo.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">PreArm:</span> <span class="pre">Motors:</span> <span class="pre">Check</span> <span class="pre">frame</span> <span class="pre">class</span> <span class="pre">and</span> <span class="pre">type</span></code></strong>: ArduCopter started
+without the Iris’s parameters. <code class="docutils literal notranslate"><span class="pre">-f</span> <span class="pre">gazebo-iris</span></code> brings them: check that
+argument, and that <code class="docutils literal notranslate"><span class="pre">sim_vehicle.py</span></code> printed <code class="docutils literal notranslate"><span class="pre">Using</span> <span class="pre">defaults</span> <span class="pre">from</span></code> with the
+two files.</p>
+</section>
+<section id="reference">
+<h2>Reference<a class="headerlink" href="#reference" title="Link to this heading"></a></h2>
+<section id="why-these-versions">
+<h3>Why these versions<a class="headerlink" href="#why-these-versions" title="Link to this heading"></a></h3>
+<p>ArduPilot 4.7.1 is the release <code class="docutils literal notranslate"><span class="pre">bluerobotics_models</span></code> flies the BlueBoat and
+the BlueROV2 with. The plugin’s commit is the one the X500 was flown with
+here; it is later than the one <code class="docutils literal notranslate"><span class="pre">bluerobotics_models</span></code> pins, and the three
+vehicles run with it. When a pin moves, this page and
+<a class="reference internal" href="../project/ardupilot-sitl-spec.html"><span class="std std-doc">the spec</span></a> move together.</p>
+</section>
+<section id="why-an-environment-of-its-own">
+<h3>Why an environment of its own<a class="headerlink" href="#why-an-environment-of-its-own" title="Link to this heading"></a></h3>
+<p>Ubuntu’s Python is managed by the system: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span></code> into it ends with
+<code class="docutils literal notranslate"><span class="pre">externally-managed-environment</span></code>, and MAVProxy has no Ubuntu package. The
+environment is made with <code class="docutils literal notranslate"><span class="pre">--system-site-packages</span></code>, so ArduPilot’s build
+finds the system’s packages in it as well. <code class="docutils literal notranslate"><span class="pre">empy</span></code> is one of them: it is not
+in the list under <a class="reference internal" href="#prerequisites">Prerequisites</a> because ROS installs it.
+PX4 has the same need and its own environment. One shell holds one of them,
+so run each autopilot in a shell of its own.</p>
+</section>
+<section id="why-not-ardupilot-s-installer">
+<span id="why-not-ardupilots-installer"></span><h3>Why not ArduPilot’s installer<a class="headerlink" href="#why-not-ardupilot-s-installer" title="Link to this heading"></a></h3>
+<p>ArduPilot installs what it needs with
+<code class="docutils literal notranslate"><span class="pre">Tools/environment_install/install-prereqs-ubuntu.sh</span></code>. At 4.7.1 it does not
+know Ubuntu 26.04: it asks <code class="docutils literal notranslate"><span class="pre">apt</span></code> for <code class="docutils literal notranslate"><span class="pre">python3-argparse</span></code>, which does not
+exist, and stops there. Past that, its <code class="docutils literal notranslate"><span class="pre">pip</span></code> step would go to the system’s
+Python, which Ubuntu refuses. So this page does its two steps by hand: the
+packages under <a class="reference internal" href="#prerequisites">Prerequisites</a> are taken from the
+installer’s list, and <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">MAVProxy</span> <span class="pre">future</span></code> is all of its Python
+list that the build and the check above need.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="px4-first-flight.html" class="btn btn-neutral float-left" title="Fly the X500 with PX4" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../vehicles/index.html" class="btn btn-neutral float-right" title="Vehicles" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Honu Robotics.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  
+<div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    <span class="fa fa-book"> Other Versions</span>
+    v: lyrical
+    <span class="fa fa-caret-down"></span>
+  </span>
+  <div class="rst-other-versions">
+    <dl id="honu-version-list">
+      <dt>Distributions</dt>
+      <dd><a href="/holybro_models/lyrical/" data-version="lyrical">Lyrical</a></dd>
+    </dl>
+  </div>
+</div>
+<script>
+  (function () {
+    var current = "lyrical";
+    var base = "/holybro_models/";
+
+    /* Keep the reader on the same page when switching versions; the
+       version root href stays as the fallback for pages a version lacks. */
+    function wire() {
+      document.querySelectorAll('.rst-other-versions a[data-version]').forEach(function (a) {
+        var target = a.getAttribute('data-version');
+        var path = window.location.pathname;
+        if (target !== current && path.indexOf('/' + current + '/') !== -1) {
+          a.href = path.replace('/' + current + '/', '/' + target + '/');
+        }
+      });
+    }
+
+    if (!window.fetch) { wire(); return; }
+
+    /* The deploy tool maintains versions.json at the site root; reading it
+       at runtime lets builds published before a new distribution existed
+       still offer it in the flyout. Offline or local preview builds fall
+       back to the build time list rendered above. */
+    fetch(base + 'versions.json', {cache: 'no-cache'}).then(function (response) {
+      if (!response.ok) { throw new Error(response.status); }
+      return response.json();
+    }).then(function (entries) {
+      var list = document.getElementById('honu-version-list');
+      if (!list || !entries.length) { return; }
+      list.querySelectorAll('dd').forEach(function (dd) { dd.remove(); });
+      entries.forEach(function (entry) {
+        var a = document.createElement('a');
+        a.href = entry.url;
+        a.setAttribute('data-version', entry.name);
+        a.textContent = entry.name.charAt(0).toUpperCase() + entry.name.slice(1);
+        var dd = document.createElement('dd');
+        dd.appendChild(a);
+        list.appendChild(dd);
+      });
+    }).catch(function () {}).finally(wire);
+  })();
+</script><script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
