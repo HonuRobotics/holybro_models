@@ -169,6 +169,19 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../how-to/index.html#ardupilot">ArduPilot</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../how-to/ardupilot-mission.html">Fly a mission with ArduPilot</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/ardupilot-mission.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/ardupilot-mission.html#the-mission">The mission</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/ardupilot-mission.html#from-a-script">From a script</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/ardupilot-mission.html#from-mavproxy-or-qgroundcontrol">From MAVProxy or QGroundControl</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/ardupilot-mission.html#your-own-mission">Your own mission</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/ardupilot-mission.html#things-to-know">Things to know</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/ardupilot-mission.html#troubleshooting">Troubleshooting</a></li>
+</ul>
+</li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a><ul>
@@ -398,8 +411,12 @@ takes off to 5 m, holds, turns both ways, lands and disarms.</p>
 <p><strong>Objective:</strong> the square PX4 flies, under ArduCopter.</p>
 <p>The upload of a mission is plain MAVLink and is shared; what is each
 autopilot’s (its mode, how it arms, its port) stays in its own script.</p>
-<p><em>Verified by (automated):</em> the mission tests PX4 has, for both.
-<em>(human):</em> the mission page: every item reached, lands and disarms.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ardupilot_mission.py</span></code> sends the plan as ArduPilot takes it: after a place
+for its home, and with 0 where the plan leaves a parameter unused.</p>
+<p><em>Verified by (automated):</em> the mission tests PX4 has still pass on the
+shared code; the plan as sent to ArduPilot. <em>(human):</em>
+<a class="reference internal" href="../how-to/ardupilot-mission.html"><span class="std std-doc">Fly a mission with ArduPilot</span></a>: every item
+reached, lands and disarms.</p>
 </section>
 <section id="phase-4-the-launch-several-vehicles-both-at-once">
 <h3>Phase 4: the launch, several vehicles, both at once<a class="headerlink" href="#phase-4-the-launch-several-vehicles-both-at-once" title="Link to this heading"></a></h3>

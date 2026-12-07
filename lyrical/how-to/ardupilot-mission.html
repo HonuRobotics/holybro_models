@@ -1,0 +1,481 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fly a mission with ArduPilot &mdash; Holybro Models lyrical documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/honu.css?v=44af46ee" />
+
+  
+    <link rel="shortcut icon" href="../_static/honu-robotics-favicon.svg"/>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=46f74c5b"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Reference" href="../reference/index.html" />
+    <link rel="prev" title="Fly a mission with PX4" href="px4-mission.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Holybro Models
+              <img src="../_static/honu-robotics-white-logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../getting-started/index.html">Getting started</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../getting-started/requirements.html">Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting-started/installation.html">Installation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/installation.html#from-source">From source</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/installation.html#from-ros-packages-debs">From ROS packages (debs)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../getting-started/first-simulation.html">First simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting-started/autopilots.html">PX4 or ArduPilot</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/autopilots.html#what-they-share">What they share</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/autopilots.html#what-to-know">What to know</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../getting-started/px4-setup.html">Set up PX4 SITL</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-setup.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-setup.html#what-gets-installed">What gets installed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-setup.html#get-the-sources">Get the sources</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-setup.html#the-python-environment">The Python environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-setup.html#turn-on-the-ros-2-link-for-lyrical">Turn on the ROS 2 link for Lyrical</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-setup.html#build">Build</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-setup.html#environment">Environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-setup.html#check-it">Check it</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-setup.html#troubleshooting">Troubleshooting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-setup.html#reference">Reference</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../getting-started/px4-setup.html#why-this-release">Why this release</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../getting-started/px4-setup.html#why-a-line-in-a-board-file">Why a line in a board file</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../getting-started/px4-first-flight.html">Fly the X500 with PX4</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-first-flight.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-first-flight.html#steps">Steps</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-first-flight.html#with-a-ground-station">With a ground station</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-first-flight.html#things-to-know">Things to know</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-first-flight.html#what-px4-sitl-py-does">What <code class="docutils literal notranslate"><span class="pre">px4_sitl.py</span></code> does</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/px4-first-flight.html#troubleshooting">Troubleshooting</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../getting-started/ardupilot-setup.html">Set up ArduPilot SITL</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/ardupilot-setup.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/ardupilot-setup.html#what-gets-installed">What gets installed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/ardupilot-setup.html#get-the-sources">Get the sources</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/ardupilot-setup.html#build-the-plugin">Build the plugin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/ardupilot-setup.html#build-arducopter">Build ArduCopter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/ardupilot-setup.html#environment">Environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/ardupilot-setup.html#check-it">Check it</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/ardupilot-setup.html#troubleshooting">Troubleshooting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/ardupilot-setup.html#reference">Reference</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../getting-started/ardupilot-setup.html#why-these-versions">Why these versions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../getting-started/ardupilot-setup.html#why-an-environment-of-its-own">Why an environment of its own</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../getting-started/ardupilot-setup.html#why-not-ardupilot-s-installer">Why not ArduPilot’s installer</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../getting-started/ardupilot-first-flight.html">Fly the X500 with ArduPilot</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/ardupilot-first-flight.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/ardupilot-first-flight.html#steps">Steps</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/ardupilot-first-flight.html#with-a-ground-station">With a ground station</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/ardupilot-first-flight.html#things-to-know">Things to know</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/ardupilot-first-flight.html#what-ardupilot-sitl-py-does">What <code class="docutils literal notranslate"><span class="pre">ardupilot_sitl.py</span></code> does</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../getting-started/ardupilot-first-flight.html#troubleshooting">Troubleshooting</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../vehicles/index.html">Vehicles</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../vehicles/x500/index.html">X500</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../vehicles/x500/running.html">Running the simulation</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/running.html#choosing-the-world">Choosing the world</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/running.html#in-rviz">In RViz</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../vehicles/x500/actuators.html">Actuators</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/actuators.html#available-actuators">Available actuators</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/actuators.html#actuators-ros-api">Actuators ROS API</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/actuators.html#gazebo-transport-api">Gazebo transport API</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../vehicles/x500/sensors.html">Sensors</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/sensors.html#available-sensors">Available sensors</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/sensors.html#sensors-ros-api">Sensors ROS API</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../vehicles/x500/sensors.html#flight-sensors">Flight sensors</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../vehicles/x500/sensors.html#gps">GPS</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../vehicles/x500/sensors.html#gimbal-camera">Gimbal camera</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/sensors.html#the-px4-variant">The PX4 variant</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/sensors.html#the-ardupilot-variant">The ArduPilot variant</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../vehicles/x500/configuration.html">Configuration</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/configuration.html#payload">Payload</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../vehicles/x500/visual_asset_commission.html">Visual asset commission</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/visual_asset_commission.html#datums">Datums</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../vehicles/x500/visual_asset_commission.html#deviations-from-the-profile">Deviations from the profile</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../vehicles/x500/index.html#the-default-vehicle">The default vehicle</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">How to guides</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="index.html#change-the-loadout">Change the loadout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#generate-the-artifacts-yourself">Generate the artifacts yourself</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#several-vehicles">Several vehicles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#add-a-part">Add a part</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#px4">PX4</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="px4-mission.html">Fly a mission with PX4</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="px4-mission.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l4"><a class="reference internal" href="px4-mission.html#the-mission">The mission</a></li>
+<li class="toctree-l4"><a class="reference internal" href="px4-mission.html#from-a-script">From a script</a></li>
+<li class="toctree-l4"><a class="reference internal" href="px4-mission.html#from-qgroundcontrol">From QGroundControl</a></li>
+<li class="toctree-l4"><a class="reference internal" href="px4-mission.html#your-own-mission">Your own mission</a></li>
+<li class="toctree-l4"><a class="reference internal" href="px4-mission.html#things-to-know">Things to know</a></li>
+<li class="toctree-l4"><a class="reference internal" href="px4-mission.html#troubleshooting">Troubleshooting</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#ardupilot">ArduPilot</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Fly a mission with ArduPilot</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#prerequisites">Prerequisites</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-mission">The mission</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#from-a-script">From a script</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#from-mavproxy-or-qgroundcontrol">From MAVProxy or QGroundControl</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#your-own-mission">Your own mission</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#things-to-know">Things to know</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reference/index.html#config-schema">Config schema</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../reference/index.html#fitting-a-part">Fitting a part</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/index.html#ad-hoc-slots">Ad hoc slots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/index.html#errors">Errors</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/index.html#parts-catalog">Parts catalog</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/index.html#topics">Topics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/index.html#packages">Packages</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../design/index.html">Design</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../design/index.html#parts">Parts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../design/index.html#assembly">Assembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../design/index.html#gazebo">Gazebo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../design/index.html#shared-machinery">Shared machinery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../design/index.html#assets">Assets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../project/index.html">Project</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../project/index.html#contributing">Contributing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../project/index.html#releases">Releases</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../project/index.html#specs">Specs</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../project/px4-sitl-spec.html">PX4 SITL spec</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../project/px4-sitl-spec.html#decisions">Decisions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../project/px4-sitl-spec.html#how-px4-meets-gazebo">How PX4 meets Gazebo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../project/px4-sitl-spec.html#phases">Phases</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../project/px4-sitl-spec.html#prerequisites-assumptions-and-constraints">Prerequisites, assumptions and constraints</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../project/px4-sitl-spec.html#phase-0-toolchain-and-a-setup-page">Phase 0: toolchain and a setup page</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../project/px4-sitl-spec.html#phase-1-the-px4-variant-of-the-model">Phase 1: the PX4 variant of the model</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../project/px4-sitl-spec.html#phase-2-world-parameters-first-flight">Phase 2: world, parameters, first flight</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../project/px4-sitl-spec.html#phase-3-a-mission-and-tuning">Phase 3: a mission, and tuning</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../project/px4-sitl-spec.html#phase-4-ros-2-several-vehicles-the-launch">Phase 4: ROS 2, several vehicles, the launch</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../project/ardupilot-sitl-spec.html">ArduPilot SITL spec</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../project/ardupilot-sitl-spec.html#decisions">Decisions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../project/ardupilot-sitl-spec.html#how-ardupilot-meets-gazebo">How ArduPilot meets Gazebo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../project/ardupilot-sitl-spec.html#phases">Phases</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../project/ardupilot-sitl-spec.html#prerequisites-assumptions-and-constraints">Prerequisites, assumptions and constraints</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../project/ardupilot-sitl-spec.html#phase-0-toolchain-a-setup-page-and-this-spec">Phase 0: toolchain, a setup page and this spec</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../project/ardupilot-sitl-spec.html#phase-1-the-ardupilot-variant-of-the-model">Phase 1: the ArduPilot variant of the model</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../project/ardupilot-sitl-spec.html#phase-2-parameters-a-starter-first-flight">Phase 2: parameters, a starter, first flight</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../project/ardupilot-sitl-spec.html#phase-3-a-mission">Phase 3: a mission</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../project/ardupilot-sitl-spec.html#phase-4-the-launch-several-vehicles-both-at-once">Phase 4: the launch, several vehicles, both at once</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Holybro Models</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">How to guides</a></li>
+      <li class="breadcrumb-item active">Fly a mission with ArduPilot</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/HonuRobotics/holybro_models/blob/lyrical/docs/how-to/ardupilot-mission.md" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="fly-a-mission-with-ardupilot">
+<h1>Fly a mission with ArduPilot<a class="headerlink" href="#fly-a-mission-with-ardupilot" title="Link to this heading"></a></h1>
+<p>Send the simulated X500 round a square of waypoints and back under
+ArduCopter, from a script or from a ground station. It is the same mission
+<a class="reference internal" href="px4-mission.html"><span class="std std-doc">PX4 flies</span></a>, from the same file.</p>
+<section id="prerequisites">
+<h2>Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="../getting-started/ardupilot-first-flight.html"><span class="std std-doc">Fly the X500 with ArduPilot</span></a>:
+Gazebo running the <code class="docutils literal notranslate"><span class="pre">x500_ardupilot</span></code> world in one shell and
+<code class="docutils literal notranslate"><span class="pre">ardupilot_sitl.py</span></code> in another.</p>
+</section>
+<section id="the-mission">
+<h2>The mission<a class="headerlink" href="#the-mission" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">x500_gazebo/missions/x500_square.plan</span></code>: take off to 5 m, fly a square
+with a side of 10 m (north, then east, then back south, then home), and
+land where it took off. It is a <a class="reference external" href="https://qgroundcontrol.com">QGroundControl</a>
+plan file, with its positions around the world’s origin.</p>
+</section>
+<section id="from-a-script">
+<h2>From a script<a class="headerlink" href="#from-a-script" title="Link to this heading"></a></h2>
+<p>In a third shell, with the workspace and the ArduPilot environment sourced:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>run<span class="w"> </span>x500_gazebo<span class="w"> </span>ardupilot_mission.py
+</pre></div>
+</div>
+<p>It uploads the plan, arms the vehicle, puts it in AUTO and follows the
+flight:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">uploaded</span> <span class="mi">6</span> <span class="n">items</span> <span class="kn">from</span><span class="w"> </span><span class="nn">...</span><span class="o">/</span><span class="n">missions</span><span class="o">/</span><span class="n">x500_square</span><span class="o">.</span><span class="n">plan</span>
+<span class="n">armed</span><span class="p">,</span> <span class="n">mission</span> <span class="n">started</span>
+     <span class="mi">5</span> <span class="n">s</span>  <span class="n">north</span>    <span class="mf">0.0</span>  <span class="n">east</span>   <span class="o">-</span><span class="mf">0.1</span>  <span class="n">up</span>   <span class="mf">1.5</span>
+  <span class="n">reached</span> <span class="n">item</span> <span class="mi">1</span> <span class="n">of</span> <span class="mi">6</span>
+    <span class="mi">10</span> <span class="n">s</span>  <span class="n">north</span>    <span class="mf">1.4</span>  <span class="n">east</span>   <span class="o">-</span><span class="mf">0.0</span>  <span class="n">up</span>   <span class="mf">5.2</span>
+  <span class="n">reached</span> <span class="n">item</span> <span class="mi">2</span> <span class="n">of</span> <span class="mi">6</span>
+    <span class="mi">15</span> <span class="n">s</span>  <span class="n">north</span>   <span class="mf">10.0</span>  <span class="n">east</span>    <span class="mf">5.0</span>  <span class="n">up</span>   <span class="mf">5.2</span>
+  <span class="o">...</span>
+  <span class="n">reached</span> <span class="n">item</span> <span class="mi">6</span> <span class="n">of</span> <span class="mi">6</span>
+<span class="n">reached</span> <span class="mi">6</span> <span class="n">of</span> <span class="mi">6</span> <span class="n">items</span><span class="p">;</span> <span class="n">farthest</span> <span class="mf">13.1</span> <span class="n">m</span> <span class="kn">from</span><span class="w"> </span><span class="nn">the</span> <span class="n">start</span><span class="p">,</span> <span class="n">highest</span> <span class="mf">5.2</span> <span class="n">m</span><span class="p">;</span> <span class="n">landed</span> <span class="ow">and</span> <span class="n">disarmed</span>
+</pre></div>
+</div>
+<p>About 40 s. The exit code is 0 when every item was reached and the vehicle
+landed and disarmed, so the script can be the check of a longer test.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>a plan file</p></td>
+<td><p>flown in place of the packaged one</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--instance</span></code></p></td>
+<td><p>the ArduPilot instance to talk to, as given to <code class="docutils literal notranslate"><span class="pre">ardupilot_sitl.py</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--timeout</span></code></p></td>
+<td><p>seconds to let the flight take; 300 by default</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--upload-only</span></code></p></td>
+<td><p>upload and stop, to start the mission yourself</p></td>
+</tr>
+</tbody>
+</table>
+<p>It needs <code class="docutils literal notranslate"><span class="pre">pymavlink</span></code>, which ArduPilot’s Python environment has.</p>
+<p>Started right after <code class="docutils literal notranslate"><span class="pre">ardupilot_sitl.py</span></code>, it waits: ArduPilot takes no
+mission in its first seconds, and arms some 35 s in.</p>
+</section>
+<section id="from-mavproxy-or-qgroundcontrol">
+<h2>From MAVProxy or QGroundControl<a class="headerlink" href="#from-mavproxy-or-qgroundcontrol" title="Link to this heading"></a></h2>
+<p>With <code class="docutils literal notranslate"><span class="pre">ardupilot_sitl.py</span></code> at its prompt, upload from the third shell with
+<code class="docutils literal notranslate"><span class="pre">ardupilot_mission.py</span> <span class="pre">--upload-only</span></code>, then at the prompt:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">mode</span> <span class="n">guided</span>
+<span class="n">arm</span> <span class="n">throttle</span>
+<span class="n">mode</span> <span class="n">auto</span>
+<span class="n">long</span> <span class="n">MAV_CMD_MISSION_START</span>
+</pre></div>
+</div>
+<p>The console follows it: <code class="docutils literal notranslate"><span class="pre">Mission:</span> <span class="pre">1</span> <span class="pre">Takeoff</span></code>, <code class="docutils literal notranslate"><span class="pre">Reached</span> <span class="pre">command</span> <span class="pre">#2</span></code> and on
+to <code class="docutils literal notranslate"><span class="pre">Mission:</span> <span class="pre">6</span> <span class="pre">Land</span></code> and <code class="docutils literal notranslate"><span class="pre">Disarming</span> <span class="pre">motors</span></code>.</p>
+<p>Or open QGroundControl; the vehicle appears by itself. In the Plan view,
+open the plan file and press Upload; back in the Fly view, slide to start
+the mission.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The mission was tried with the script, not with QGroundControl.</p>
+</div>
+</section>
+<section id="your-own-mission">
+<h2>Your own mission<a class="headerlink" href="#your-own-mission" title="Link to this heading"></a></h2>
+<p>As for PX4: draw it in QGroundControl’s Plan view around the vehicle, and
+save it. The world’s origin is latitude 47.397971, longitude 8.546164; the
+ground plane reaches 100 m from it each way. The script flies simple
+items: takeoff, waypoints, land.</p>
+</section>
+<section id="things-to-know">
+<h2>Things to know<a class="headerlink" href="#things-to-know" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>The numbers are 0.2 m high.</strong> ArduPilot counts height from where its
+position estimate started, on the ground, and the quad’s origin is 0.2 m
+above its feet: 5 m over the ground reads <code class="docutils literal notranslate"><span class="pre">up</span> <span class="pre">5.2</span></code>.</p></li>
+<li><p><strong>It holds its height in the corners.</strong> Under PX4 the same square swings
+between about 4.2 and 6.3 m at each corner; under ArduCopter it stays at
+5 m.</p></li>
+<li><p><strong>One plan, two dialects.</strong> The script changes two things on the way to
+ArduPilot, and the file stays as QGroundControl wrote it. ArduPilot keeps
+its home in the first place of a mission, so the plan’s items go after
+it. And a parameter a command does not use is empty in the plan, which
+PX4 wants and ArduPilot refuses: it is sent as 0.</p></li>
+<li><p><strong>End with a landing.</strong> ArduCopter disarms by itself after one. A mission
+that ends in the air leaves it there, and the script says so.</p></li>
+<li><p><strong>With MAVProxy running</strong> the script talks to ArduPilot’s second port
+(TCP 5762, plus 10 for each instance); without it, to the first (5760).</p></li>
+</ul>
+</section>
+<section id="troubleshooting">
+<h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading"></a></h2>
+<p><strong><code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">ArduPilot</span> <span class="pre">heard</span> <span class="pre">on</span> <span class="pre">TCP</span> <span class="pre">port</span> <span class="pre">5762</span> <span class="pre">or</span> <span class="pre">5760</span></code></strong>: <code class="docutils literal notranslate"><span class="pre">ardupilot_sitl.py</span></code> is
+not running, or it runs with another <code class="docutils literal notranslate"><span class="pre">--instance</span></code>.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">ArduPilot</span> <span class="pre">refused</span> <span class="pre">to</span> <span class="pre">arm</span></code></strong>: its console, or <code class="docutils literal notranslate"><span class="pre">/tmp/ArduCopter.log</span></code>, says
+why in a line that starts with <code class="docutils literal notranslate"><span class="pre">PreArm:</span></code>.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">ArduPilot</span> <span class="pre">disarmed</span> <span class="pre">without</span> <span class="pre">taking</span> <span class="pre">off</span></code></strong>: it armed and the mission did
+not begin; ArduPilot disarms a vehicle left on the ground for ten seconds.
+The console says what it refused.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="px4-mission.html" class="btn btn-neutral float-left" title="Fly a mission with PX4" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../reference/index.html" class="btn btn-neutral float-right" title="Reference" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Honu Robotics.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  
+<div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    <span class="fa fa-book"> Other Versions</span>
+    v: lyrical
+    <span class="fa fa-caret-down"></span>
+  </span>
+  <div class="rst-other-versions">
+    <dl id="honu-version-list">
+      <dt>Distributions</dt>
+      <dd><a href="/holybro_models/lyrical/" data-version="lyrical">Lyrical</a></dd>
+    </dl>
+  </div>
+</div>
+<script>
+  (function () {
+    var current = "lyrical";
+    var base = "/holybro_models/";
+
+    /* Keep the reader on the same page when switching versions; the
+       version root href stays as the fallback for pages a version lacks. */
+    function wire() {
+      document.querySelectorAll('.rst-other-versions a[data-version]').forEach(function (a) {
+        var target = a.getAttribute('data-version');
+        var path = window.location.pathname;
+        if (target !== current && path.indexOf('/' + current + '/') !== -1) {
+          a.href = path.replace('/' + current + '/', '/' + target + '/');
+        }
+      });
+    }
+
+    if (!window.fetch) { wire(); return; }
+
+    /* The deploy tool maintains versions.json at the site root; reading it
+       at runtime lets builds published before a new distribution existed
+       still offer it in the flyout. Offline or local preview builds fall
+       back to the build time list rendered above. */
+    fetch(base + 'versions.json', {cache: 'no-cache'}).then(function (response) {
+      if (!response.ok) { throw new Error(response.status); }
+      return response.json();
+    }).then(function (entries) {
+      var list = document.getElementById('honu-version-list');
+      if (!list || !entries.length) { return; }
+      list.querySelectorAll('dd').forEach(function (dd) { dd.remove(); });
+      entries.forEach(function (entry) {
+        var a = document.createElement('a');
+        a.href = entry.url;
+        a.setAttribute('data-version', entry.name);
+        a.textContent = entry.name.charAt(0).toUpperCase() + entry.name.slice(1);
+        var dd = document.createElement('dd');
+        dd.appendChild(a);
+        list.appendChild(dd);
+      });
+    }).catch(function () {}).finally(wire);
+  })();
+</script><script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
