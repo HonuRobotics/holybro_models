@@ -17,6 +17,7 @@ import importlib.util
 import json
 import math
 from pathlib import Path
+import sys
 import xml.etree.ElementTree as ET
 
 from ament_index_python.packages import (get_package_prefix,
@@ -28,6 +29,8 @@ PLAN = GZ_SHARE / 'missions' / 'x500_square.plan'
 WORLD = GZ_SHARE / 'worlds' / 'x500_px4.sdf'
 
 _SCRIPT = Path(get_package_prefix('x500_gazebo')) / 'lib' / 'x500_gazebo' / 'px4_mission.py'
+# The script imports mavlink_mission from beside itself.
+sys.path.insert(0, str(_SCRIPT.parent))
 _spec = importlib.util.spec_from_file_location('px4_mission', _SCRIPT)
 px4_mission = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(px4_mission)

@@ -146,9 +146,11 @@ install(PROGRAMS
   scripts/px4_sitl.py
   scripts/px4_mission.py
   scripts/ardupilot_sitl.py
+  scripts/ardupilot_mission.py
   DESTINATION lib/${PROJECT_NAME})
-# Not a tool: the two above import it from beside them.
-install(FILES scripts/x500_names.py DESTINATION lib/${PROJECT_NAME})
+# Not tools: the ones above import them from beside them.
+install(FILES scripts/x500_names.py scripts/mavlink_mission.py
+  DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
@@ -174,6 +176,8 @@ if(BUILD_TESTING)
   # ArduPilot SITL: what ArduCopter needs from this package, checked with no
   # ArduPilot around.
   ament_add_pytest_test(test_ardupilot_params test/test_ardupilot_params.py
+    TIMEOUT 120)
+  ament_add_pytest_test(test_ardupilot_mission test/test_ardupilot_mission.py
     TIMEOUT 120)
   ament_add_pytest_test(test_gz_ardupilot_world test/test_gz_ardupilot_world.py
     TIMEOUT 420 NOCAPTURE)
