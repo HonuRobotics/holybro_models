@@ -207,9 +207,10 @@ vehicles run with it. When a pin moves, this page and
 Ubuntu's Python is managed by the system: `pip install` into it ends with
 `externally-managed-environment`, and MAVProxy has no Ubuntu package. The
 environment is made with `--system-site-packages`, so ArduPilot's build
-finds the system's packages in it as well, `empy` among them. PX4 has the
-same need and its own environment. One shell holds one of them, so run each
-autopilot in a shell of its own.
+finds the system's packages in it as well. `empy` is one of them: it is not
+in the list under [Prerequisites](#prerequisites) because ROS installs it.
+PX4 has the same need and its own environment. One shell holds one of them,
+so run each autopilot in a shell of its own.
 
 ### Why not ArduPilot's installer
 
