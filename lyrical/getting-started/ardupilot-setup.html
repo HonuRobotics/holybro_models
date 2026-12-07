@@ -21,7 +21,7 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Vehicles" href="../vehicles/index.html" />
+    <link rel="next" title="Fly the X500 with ArduPilot" href="ardupilot-first-flight.html" />
     <link rel="prev" title="Fly the X500 with PX4" href="px4-first-flight.html" /> 
 </head>
 
@@ -54,6 +54,11 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="first-simulation.html">First simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autopilots.html">PX4 or ArduPilot</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="autopilots.html#what-they-share">What they share</a></li>
+<li class="toctree-l3"><a class="reference internal" href="autopilots.html#what-to-know">What to know</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="px4-setup.html">Set up PX4 SITL</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="px4-setup.html#prerequisites">Prerequisites</a></li>
 <li class="toctree-l3"><a class="reference internal" href="px4-setup.html#what-gets-installed">What gets installed</a></li>
@@ -95,6 +100,15 @@
 <li class="toctree-l4"><a class="reference internal" href="#why-not-ardupilot-s-installer">Why not ArduPilot’s installer</a></li>
 </ul>
 </li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="ardupilot-first-flight.html">Fly the X500 with ArduPilot</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="ardupilot-first-flight.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ardupilot-first-flight.html#steps">Steps</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ardupilot-first-flight.html#with-a-ground-station">With a ground station</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ardupilot-first-flight.html#things-to-know">Things to know</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ardupilot-first-flight.html#what-ardupilot-sitl-py-does">What <code class="docutils literal notranslate"><span class="pre">ardupilot_sitl.py</span></code> does</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ardupilot-first-flight.html#troubleshooting">Troubleshooting</a></li>
 </ul>
 </li>
 </ul>
@@ -247,8 +261,8 @@
 an autopilot; this page adds <a class="reference external" href="https://ardupilot.org">ArduPilot</a>, built for
 the PC (“software in the loop”, SITL), so the simulated X500 can be armed,
 flown and sent on missions under ArduCopter.</p>
-<p>The X500 also flies under PX4 (<a class="reference internal" href="px4-setup.html"><span class="std std-doc">Set up PX4 SITL</span></a>). The two
-are set up apart and do not get in each other’s way.</p>
+<p>The X500 also flies under PX4. The two are set up apart and do not get in
+each other’s way: see <a class="reference internal" href="autopilots.html"><span class="std std-doc">PX4 or ArduPilot</span></a>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Tried on Ubuntu 26.04 with ROS 2 Lyrical and its Gazebo (Jetty), on the
@@ -404,6 +418,7 @@ seconds more. Then at the prompt:</p>
 <p><code class="docutils literal notranslate"><span class="pre">arm</span> <span class="pre">throttle</span></code> answers <code class="docutils literal notranslate"><span class="pre">ARMED</span></code>, and the Iris climbs to 5 m and holds there.
 <code class="docutils literal notranslate"><span class="pre">mode</span> <span class="pre">land</span></code> brings it down, and it ends with <code class="docutils literal notranslate"><span class="pre">DISARMED</span></code>.</p>
 <p>If <code class="docutils literal notranslate"><span class="pre">arm</span> <span class="pre">throttle</span></code> answers with a reason instead, such as <code class="docutils literal notranslate"><span class="pre">Arm:</span> <span class="pre">Gyros</span> <span class="pre">inconsistent</span></code>, it was too early: wait a few seconds and type it again.</p>
+<p>Next: <a class="reference internal" href="ardupilot-first-flight.html"><span class="std std-doc">Fly the X500 with ArduPilot</span></a>.</p>
 </section>
 <section id="troubleshooting">
 <h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading"></a></h2>
@@ -468,7 +483,7 @@ list that the build and the check above need.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="px4-first-flight.html" class="btn btn-neutral float-left" title="Fly the X500 with PX4" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="../vehicles/index.html" class="btn btn-neutral float-right" title="Vehicles" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="ardupilot-first-flight.html" class="btn btn-neutral float-right" title="Fly the X500 with ArduPilot" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
