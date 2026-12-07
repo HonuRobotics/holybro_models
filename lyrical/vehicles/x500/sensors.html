@@ -121,6 +121,7 @@
 </ul>
 </li>
 <li class="toctree-l4"><a class="reference internal" href="#the-px4-variant">The PX4 variant</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-ardupilot-variant">The ArduPilot variant</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="configuration.html">Configuration</a><ul>
@@ -398,6 +399,46 @@ error. For another world or name, generate one:</p>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">--world</span></code> takes a world’s name or its SDF file, and <code class="docutils literal notranslate"><span class="pre">--name</span></code> gives the
 instance a name of its own.</p>
+</section>
+<section id="the-ardupilot-variant">
+<h2>The ArduPilot variant<a class="headerlink" href="#the-ardupilot-variant" title="Link to this heading"></a></h2>
+<p>Generated with <code class="docutils literal notranslate"><span class="pre">ardupilot:=true</span></code>, the model can be flown by
+<a class="reference external" href="https://ardupilot.org">ArduPilot</a> in simulation. It adds three things, and
+every topic above is still there:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Added</p></th>
+<th class="head"><p>What for</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>An IMU, 1000 Hz, no noise, in the aircraft’s axes (x forward, y right, z down)</p></td>
+<td><p>The one sensor ArduPilot reads from the model. Its GPS, barometer and compass it makes itself, from where the model is.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ArduPilotPlugin</span></code>, from <code class="docutils literal notranslate"><span class="pre">ardupilot_gazebo</span></code></p></td>
+<td><p>ArduPilot’s end in Gazebo: it takes the motor outputs and gives back the IMU and the model’s pose.</p></td>
+</tr>
+<tr class="row-even"><td><p>The motor command bridge, <code class="docutils literal notranslate"><span class="pre">x500-motor-command-bridge-system</span></code></p></td>
+<td><p>The plugin publishes one number per motor, on <code class="docutils literal notranslate"><span class="pre">/&lt;name&gt;/rotor_&lt;n&gt;/cmd</span></code>, in rad/s; the motors take one command for the four. The bridge joins them.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Nothing in it carries a world’s name: <code class="docutils literal notranslate"><span class="pre">model://x500_with_ardupilot</span></code> flies
+in any world that steps at 1 ms and runs the IMU system, as
+<code class="docutils literal notranslate"><span class="pre">worlds/x500_ardupilot.sdf</span></code> does. For another loadout or name, generate
+one:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>run<span class="w"> </span>x500_gazebo<span class="w"> </span>configure_vehicle.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--config<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>ros2<span class="w"> </span>pkg<span class="w"> </span>prefix<span class="w"> </span>--share<span class="w"> </span>x500_description<span class="k">)</span><span class="s2">"</span>/config/x500.yaml<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--ardupilot<span class="w"> </span>--out-dir<span class="w"> </span><span class="nv">$HOME</span>/my_x500
+</pre></div>
+</div>
+<p>Two things to know:</p>
+<ul class="simple">
+<li><p><strong>The motors listen to the bridge alone.</strong> In this variant a command
+on <code class="docutils literal notranslate"><span class="pre">/&lt;name&gt;/command/motor_speed</span></code> is not heard.</p></li>
+<li><p><strong>One autopilot a model.</strong> <code class="docutils literal notranslate"><span class="pre">px4:=true</span></code> with <code class="docutils literal notranslate"><span class="pre">ardupilot:=true</span></code>, or <code class="docutils literal notranslate"><span class="pre">--px4</span></code>
+with <code class="docutils literal notranslate"><span class="pre">--ardupilot</span></code>, is an error: both would command the same motors.</p></li>
+</ul>
 </section>
 </section>
 
