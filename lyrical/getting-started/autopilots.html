@@ -181,6 +181,14 @@
 <li class="toctree-l4"><a class="reference internal" href="../how-to/ardupilot-mission.html#troubleshooting">Troubleshooting</a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="../how-to/ardupilot-launch.html">ArduPilot with the launch</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/ardupilot-launch.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/ardupilot-launch.html#with-the-launch">With the launch</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/ardupilot-launch.html#several-vehicles">Several vehicles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/ardupilot-launch.html#one-of-each-autopilot">One of each autopilot</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/ardupilot-launch.html#things-to-know">Things to know</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -318,15 +326,19 @@ default model.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">px4_sitl.py</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">ardupilot_sitl.py</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Reads from Gazebo</p></td>
+<tr class="row-odd"><td><p>With the launch</p></td>
+<td><p></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sim.launch.xml</span> <span class="pre">ardupilot:=true</span></code> (<a class="reference internal" href="../how-to/ardupilot-launch.html"><span class="std std-doc">page</span></a>)</p></td>
+</tr>
+<tr class="row-even"><td><p>Reads from Gazebo</p></td>
 <td><p>an IMU, a barometer, a compass and a GPS of its own</p></td>
 <td><p>an IMU and the model’s pose; the rest it simulates itself</p></td>
 </tr>
-<tr class="row-even"><td><p>Tied to the world’s name</p></td>
+<tr class="row-odd"><td><p>Tied to the world’s name</p></td>
 <td><p>yes: the name is in its sensor topics</p></td>
 <td><p>no</p></td>
 </tr>
-<tr class="row-odd"><td><p>Ground station port</p></td>
+<tr class="row-even"><td><p>Ground station port</p></td>
 <td><p>UDP 14550</p></td>
 <td><p>UDP 14550</p></td>
 </tr>
@@ -348,6 +360,8 @@ shell holds one at a time. Source <code class="docutils literal notranslate"><sp
 <code class="docutils literal notranslate"><span class="pre">setup-ardupilot.sh</span></code> in ArduPilot’s.</p></li>
 <li><p><strong>One ground station port.</strong> Both send to QGroundControl on UDP 14550.
 Flying one of each at once, give one of them another port.</p></li>
+<li><p><strong>One of each in one world</strong> works: see
+<a class="reference internal" href="../how-to/ardupilot-launch.html#one-of-each-autopilot"><span class="std std-ref">ArduPilot with the launch</span></a>.</p></li>
 <li><p><strong>The model’s sensors and ArduPilot.</strong> A change to the model’s GPS,
 barometer or compass reaches ROS 2 and PX4, not ArduPilot, which makes
 its own from where the model is.</p></li>

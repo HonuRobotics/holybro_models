@@ -154,4 +154,5 @@ With [ArduPilot set up](../getting-started/ardupilot-setup.md):
 :maxdepth: 1
 
 ardupilot-mission
+ardupilot-launch
 ```

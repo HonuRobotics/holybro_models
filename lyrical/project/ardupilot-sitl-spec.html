@@ -180,6 +180,14 @@
 <li class="toctree-l4"><a class="reference internal" href="../how-to/ardupilot-mission.html#troubleshooting">Troubleshooting</a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="../how-to/ardupilot-launch.html">ArduPilot with the launch</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/ardupilot-launch.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/ardupilot-launch.html#with-the-launch">With the launch</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/ardupilot-launch.html#several-vehicles">Several vehicles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/ardupilot-launch.html#one-of-each-autopilot">One of each autopilot</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../how-to/ardupilot-launch.html#things-to-know">Things to know</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -423,9 +431,13 @@ reached, lands and disarms.</p>
 <p><strong>Objective:</strong> <code class="docutils literal notranslate"><span class="pre">ardupilot:=true</span></code> on the launch, two ArduCopter X500 in one
 world, and one X500 under each autopilot in one world.</p>
 <p>The plugin’s port comes from the instance number, 9002 plus 10 for each,
-as <code class="docutils literal notranslate"><span class="pre">sim_vehicle.py</span> <span class="pre">-I</span></code> expects.</p>
-<p><em>Verified by (automated):</em> the launch spawns the variant; two instances
-have two ports. <em>(human):</em> the pages for each.</p>
+as <code class="docutils literal notranslate"><span class="pre">sim_vehicle.py</span> <span class="pre">-I</span></code> expects. The launch’s default world steps at 4 ms,
+at which ArduCopter refuses to arm (<code class="docutils literal notranslate"><span class="pre">PreArm:</span> <span class="pre">Main</span> <span class="pre">loop</span> <span class="pre">slow</span></code>), so with the
+option the launch takes a copy of it at 1 ms, <code class="docutils literal notranslate"><span class="pre">worlds/x500_ground_1ms.sdf</span></code>.</p>
+<p><em>Verified by (automated):</em> the launch takes the 1 ms world and spawns the
+variant, with the ROS side as without the option; the 1 ms world is the
+ground but for its step; an instance number moves the port. <em>(human):</em>
+<a class="reference internal" href="../how-to/ardupilot-launch.html"><span class="std std-doc">ArduPilot with the launch</span></a>.</p>
 </section>
 </section>
 </section>
