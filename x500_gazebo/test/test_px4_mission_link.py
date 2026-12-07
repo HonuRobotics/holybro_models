@@ -33,9 +33,13 @@ import pytest
 PLAN = Path(get_package_share_directory('x500_gazebo')) / 'missions' / 'x500_square.plan'
 
 _SCRIPT = Path(get_package_prefix('x500_gazebo')) / 'lib' / 'x500_gazebo' / 'px4_mission.py'
+# The script imports mavlink_mission from beside itself.
+sys.path.insert(0, str(_SCRIPT.parent))
 _spec = importlib.util.spec_from_file_location('px4_mission_link', _SCRIPT)
 px4_mission = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(px4_mission)
+# What the script imported its waits and its MAVLink exchanges from.
+mavlink_mission = sys.modules['mavlink_mission']
 
 ARMED = 128
 
@@ -163,7 +167,9 @@ class Autopilot:
 def clock(monkeypatch):
     """Give the script a clock that only moves when it waits."""
     clock = Clock()
+    # The waits are in the module the script shares with ArduPilot's.
     monkeypatch.setattr(px4_mission, 'time', clock)
+    monkeypatch.setattr(mavlink_mission, 'time', clock)
     return clock
 
 
@@ -188,7 +194,7 @@ def a_flight(count):
 
 
 def test_the_mission_is_sent_item_by_item_as_px4_asks(clock):
-    """In order, as integers of 1e-7 degrees, and then PX4 is sent back to the first item."""
+    """In order, as integers of 1e-7 degrees."""
     items = px4_mission.read_plan(PLAN)
     px4 = Autopilot(clock)
     px4_mission.upload(px4, Mav, items, 30)
@@ -206,7 +212,6 @@ def test_the_mission_is_sent_item_by_item_as_px4_asks(clock):
         assert lat == pytest.approx(item['lat'] * 1e7, abs=0.5)
         assert lon == pytest.approx(item['lon'] * 1e7, abs=0.5)
         assert (alt, mission_type) == (item['alt'], 0)
-    assert px4.sent[-1] == ('set_current', 1, 1, 0)
 
 
 def test_an_autopilot_that_asks_the_old_way_gets_degrees(clock):
@@ -409,10 +414,11 @@ def test_without_pymavlink_the_script_says_how_to_get_it(monkeypatch):
 
 
 def test_upload_only_stops_before_flying(clock, monkeypatch, capsys):
-    """The packaged square is the default plan; nothing is armed."""
+    """The packaged square by default; PX4 is sent back to its first item and not armed."""
     px4 = Autopilot(clock)
     pymavlink_with(px4, [Message('HEARTBEAT', autopilot=12)], monkeypatch)
     assert px4_mission.main(['--upload-only']) == 0
+    assert px4.sent[-1] == ('set_current', 1, 1, 0)
     assert f'uploaded 6 items from {PLAN}' in capsys.readouterr().out
     assert px4.commands(Mav.MAV_CMD_COMPONENT_ARM_DISARM) == []
 
