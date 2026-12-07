@@ -68,6 +68,8 @@ def command(tool, defaults, params, instance, home, keep_params, extra):
     cmd = [str(tool), '-v', 'ArduCopter', '-f', 'quad', '--model', 'JSON',
            '-I', str(instance), '-l', home,
            # ArduPilot's defaults first, ours last: the last file wins.
+           # `-f quad` loads copter.parm by itself as well; it is named here
+           # so that the order shows, and twice is the same as once.
            f'--add-param-file={defaults}', f'--add-param-file={params}']
     # Start from the files each time, not from what the last run saved.
     cmd += [] if keep_params else ['-w']

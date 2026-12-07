@@ -1,7 +1,7 @@
 # Fly the X500 with ArduPilot
 
-Take off, hold and land the simulated X500 under ArduCopter, to confirm
-that the autopilot and the model work together.
+Take off, hold, turn and land the simulated X500 under ArduCopter, to
+confirm that the autopilot and the model work together.
 
 ## Prerequisites
 
@@ -24,8 +24,9 @@ gz sim -r $(ros2 pkg prefix --share x500_gazebo)/worlds/x500_ardupilot.sdf
 ```
 
 The quad sits on its landing gear and nothing moves. Until ArduPilot
-starts, Gazebo runs a little slower than real time: the model's plugin
-waits a moment for the autopilot at every step.
+starts, Gazebo runs slower than real time, between two thirds and four
+fifths of it on the computers this was tried on: the model's plugin waits a
+moment for the autopilot at every step.
 
 Then the autopilot:
 
@@ -54,7 +55,12 @@ takeoff 5
 | `mode guided` | `GUIDED>` at the prompt |
 | `arm throttle` | `Arming motors`, then `ARMED`; the rotors spin slowly |
 | `takeoff 5` | `Taking off to 5.0 meters`; the quad climbs to 5 m and holds there within a few centimetres, level within half a degree |
+| `setyaw 90 30 1` | `CONDITION_YAW: ACCEPTED`; it turns a quarter turn to the right, from east to south, and stays at 5 m |
+| `setyaw 90 30 0` | it turns back to the left, to face east again |
 | `mode land` | it comes down where it is; `Disarming motors`, then `DISARMED`, and the rotors stop |
+
+`setyaw` takes an angle in degrees, a speed in degrees a second, and 1 for
+an angle from where the quad faces or 0 for a compass heading.
 
 To see what ArduPilot commands a motor, in a third shell:
 
