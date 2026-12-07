@@ -119,11 +119,25 @@ def test_imu_reads_in_the_aircraft_axes(sim):
     The plugin wants x forward, y right, z down. An accelerometer at rest
     reads the push of the ground, which is up: minus z in those axes. Read
     in the model's own axes it would be plus z, and the quad would flip.
+
+    The quad is spawned above the ground and drops onto its gear. While it
+    falls the accelerometer reads 0, and with ArduPilotPlugin loaded the
+    world starts slowly enough for the first sample to come in the fall: the
+    reading is taken once the quad rests.
     """
-    code, out, err = gz(sim, 'topic', '-e', '-t', IMU, '-n', '1', timeout=30)
-    assert code == 0 and 'linear_acceleration' in out, f'no data on {IMU}\n{err}'
-    z = float(re.search(r'linear_acceleration \{.*?z: (\S+)', out, re.S).group(1))
-    assert z == pytest.approx(-9.8, abs=0.2)
+    readings = []
+
+    def at_rest():
+        code, out, _ = gz(sim, 'topic', '-e', '-t', IMU, '-n', '1', timeout=30)
+        block = re.search(r'linear_acceleration \{([^}]*)\}', out) if code == 0 else None
+        if block is None:
+            return False
+        # A field at zero is left out of the message's text.
+        z = re.search(r'\bz: (\S+)', block.group(1))
+        readings.append(float(z.group(1)) if z else 0.0)
+        return readings[-1] == pytest.approx(-9.8, abs=0.2)
+
+    poll_until(at_rest, 60, lambda: f'z read on {IMU}: {readings[-5:]}', interval=0.5)
 
 
 @pytest.mark.parametrize('number', range(4))

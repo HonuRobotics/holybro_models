@@ -35,8 +35,12 @@
   <let name="ardupilot_args" value="--ardupilot --instance $(var ardupilot_instance)"
        if="$(var ardupilot)"/>
 
+  <!-- The world goes with the variant: both are chosen by the same test of
+       the option, so ardupilot:=1 gets the two as ardupilot:=true does. -->
+  <let name="default_world" value="x500_ground.sdf" unless="$(var ardupilot)"/>
+  <let name="default_world" value="x500_ground_1ms.sdf" if="$(var ardupilot)"/>
   <arg name="world"
-       default="$(find-pkg-share x500_gazebo)/worlds/$(eval &quot;'x500_ground_1ms.sdf' if '$(var ardupilot)'.lower() == 'true' else 'x500_ground.sdf'&quot;)"
+       default="$(find-pkg-share x500_gazebo)/worlds/$(var default_world)"
        description="Vehicle free world SDF to spawn the quad into. By default x500_ground.sdf, or x500_ground_1ms.sdf with ardupilot:=true: ArduCopter needs a 1 ms step."/>
   <arg name="use_composition" default="true"
        description="Run gz_server, bridge and robot_state_publisher in one process."/>

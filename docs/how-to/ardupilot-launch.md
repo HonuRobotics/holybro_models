@@ -16,7 +16,9 @@ ros2 launch x500_gazebo sim.launch.xml ardupilot:=true
 ```
 
 It spawns the ArduPilot variant of the model, named `x500`, with the ROS 2
-topics of any X500. Then, in a second shell:
+topics of any X500. One of them does nothing here:
+`/x500/command/motor_speed` is bridged, but in this variant the motors
+listen to ArduPilot alone. Then, in a second shell:
 
 ```bash
 ros2 run x500_gazebo ardupilot_sitl.py --console --map
@@ -48,6 +50,11 @@ and its ArduPilot, in a shell of its own:
 ```bash
 ros2 run x500_gazebo ardupilot_sitl.py --instance 1 --console --map
 ```
+
+Start it once the first is flying. `ardupilot_sitl.py` builds ArduCopter if
+it needs to, and two that start at the same moment build in the same folder:
+one of them fails and leaves the build half done. A script that starts
+several can add `-N`, which goes on to `sim_vehicle.py` and skips the build.
 
 | | `x500`, instance 0 | `uav_b`, instance 1 |
 |---|---|---|

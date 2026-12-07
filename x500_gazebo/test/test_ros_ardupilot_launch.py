@@ -87,6 +87,27 @@ def test_launch_spawns_the_ardupilot_variant(sim):
         lambda: f'missing topics; last listing:\n{gz(sim, "topic", "-l")[1]}')
 
 
+def test_the_option_given_as_1_takes_the_world_and_the_variant(request):
+    """
+    ardupilot:=1 is ardupilot:=true: the 1 ms world and the variant together.
+
+    One without the other is a quad ArduCopter cannot arm, or a world that
+    steps four times as often for nothing.
+    """
+    env = dict(os.environ,
+               GZ_PARTITION=f'test_{uuid.uuid4().hex[:8]}',
+               ROS_DOMAIN_ID=str(int(uuid.uuid4().hex[:2], 16) % 100 + 1))
+    launch_sim(
+        request, 'ros2 launch',
+        ['ros2', 'launch', 'x500_gazebo', 'sim.launch.xml', 'gui:=false', 'ardupilot:=1'],
+        env, ready=lambda e: '/robot_state_publisher' in ros(e, 'node', 'list')[1],
+        stop=functools.partial(stop_process_group, sig=signal.SIGINT, grace=20))
+    needed = ['/world/x500_ground_1ms/stats'] + [f'/x500/rotor_{n}/cmd' for n in range(4)]
+    poll_until(
+        lambda: all(t in gz(env, 'topic', '-l')[1].split() for t in needed), 60,
+        lambda: f'missing topics; last listing:\n{gz(env, "topic", "-l")[1]}')
+
+
 def test_ros_side_is_as_without_the_option(sim):
     """The bridge and the state publisher run, and the flight sensors are bridged."""
     needed = ('/ros_gz_container', '/robot_state_publisher', '/ros_gz_bridge')
