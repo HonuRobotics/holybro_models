@@ -39,6 +39,11 @@ topic_namespace (x500 by default) names the instance, as before.
 --px4 generates the model PX4 SITL can fly: the flight sensors again, on
 the topics PX4 subscribes to. Those carry the world's name, so --world must
 name the world the model is going into.
+
+--ardupilot generates the model ArduCopter SITL can fly: an IMU for the
+autopilot, the ArduPilotPlugin and the bridge from its channels to the
+motors. It needs no world. A model flies under one autopilot: --px4 and
+--ardupilot do not go together.
 """
 
 import argparse
@@ -112,7 +117,7 @@ def rviz_config(template, name):
     return yaml.safe_dump(cfg, sort_keys=False)
 
 
-def configure(config, out_dir, name=None, px4_world=None):
+def configure(config, out_dir, name=None, px4_world=None, ardupilot=False):
     """Generate the urdfs, model.sdf, model.config, bridge config and x500.rviz into out_dir."""
     desc = pathlib.Path(get_package_share_directory('x500_description'))
     gz = pathlib.Path(get_package_share_directory('x500_gazebo'))
@@ -140,9 +145,10 @@ def configure(config, out_dir, name=None, px4_world=None):
         {'robot_state_publisher': {'ros__parameters': {
             'robot_description': urdf.read_text()}}}))
     sdf = out_dir / 'model.sdf'
-    px4 = ['px4:=true', f'px4_world:={px4_world}'] if px4_world else []
+    autopilot = ['px4:=true', f'px4_world:={px4_world}'] if px4_world else []
+    autopilot += ['ardupilot:=true'] if ardupilot else []
     sdf.write_text(run(['xacro', str(gz / 'model.sdf.xacro'),
-                        f'config_file:={config}', f'urdf_uri:=file://{gz_urdf}', *px4],
+                        f'config_file:={config}', f'urdf_uri:=file://{gz_urdf}', *autopilot],
                        'model generation'))
     (out_dir / 'model.config').write_text(
         MODEL_CONFIG.format(name=instance_name(config_text)))
@@ -154,11 +160,13 @@ def configure(config, out_dir, name=None, px4_world=None):
     return out_dir
 
 
-def cache_dir(config, name=None, px4_world=None):
+def cache_dir(config, name=None, px4_world=None, ardupilot=False):
     """Per instance directory under $ROS_HOME, keyed by the effective config."""
     ros_home = pathlib.Path(os.environ.get('ROS_HOME', pathlib.Path.home() / '.ros'))
-    # The PX4 variant for a world is another loadout as far as the cache goes.
+    # The PX4 variant for a world, and the ArduPilot variant, are other
+    # loadouts as far as the cache goes.
     key = derive(config, name) + (f'\npx4_world: {px4_world}\n' if px4_world else '')
+    key += '\nardupilot: true\n' if ardupilot else ''
     digest = hashlib.sha256(key.encode()).hexdigest()[:12]
     return ros_home / 'x500_gazebo' / digest
 
@@ -176,16 +184,21 @@ def main(argv=None):
                     help='add the sensors PX4 SITL reads (needs --world)')
     ap.add_argument('--world', help='with --px4: the world the model goes into, '
                                     'by name or by its SDF file')
+    ap.add_argument('--ardupilot', action='store_true',
+                    help='add what ArduCopter SITL needs: its IMU, the '
+                         'ArduPilotPlugin and the motor command bridge')
     args = ap.parse_args(argv)
+    if args.px4 and args.ardupilot:
+        ap.error('--px4 and --ardupilot: a model flies under one autopilot')
     if args.px4 and not args.world:
         ap.error('--px4 needs --world: the PX4 sensor topics carry its name')
     if args.world and not args.px4:
         ap.error('--world is only used with --px4')
     px4_world = world_name(args.world) if args.px4 else None
 
-    out_dir = (cache_dir(args.config, args.name, px4_world) if args.cache
+    out_dir = (cache_dir(args.config, args.name, px4_world, args.ardupilot) if args.cache
                else args.out_dir)
-    configure(args.config, out_dir, args.name, px4_world)
+    configure(args.config, out_dir, args.name, px4_world, args.ardupilot)
     if args.cache:
         sys.stdout.write(str(out_dir))
     else:

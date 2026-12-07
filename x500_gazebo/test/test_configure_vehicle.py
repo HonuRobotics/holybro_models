@@ -289,3 +289,50 @@ def test_px4_cache_is_per_world():
         assert cached('--px4', '--world', 'a') == a
         assert px4_topics(Path(plain) / 'model.sdf') == []
         assert all('/world/b/' in t for t in px4_topics(Path(b) / 'model.sdf'))
+
+
+def ardupilot_topics(model_sdf):
+    """Return the topics ArduPilotPlugin publishes its channels on, in a model.sdf."""
+    root = ET.parse(model_sdf).getroot()
+    return sorted(c.findtext('cmd_topic') for p in root.iter('plugin')
+                  if p.get('filename') == 'ArduPilotPlugin' for c in p.findall('control'))
+
+
+def test_ardupilot_variant_for_a_name(tmp_path):
+    """--ardupilot adds the plugin, its channels under the instance's name."""
+    out = run_tool('--out-dir', str(tmp_path / 'a'), '--ardupilot', '--name', 'uav_a')
+    assert out.returncode == 0, out.stderr
+    assert ardupilot_topics(tmp_path / 'a' / 'model.sdf') == \
+        [f'/uav_a/rotor_{n}/cmd' for n in range(4)]
+    # Without it, none; the rest of the artifacts are the same either way.
+    out = run_tool('--out-dir', str(tmp_path / 'b'), '--name', 'uav_a')
+    assert out.returncode == 0, out.stderr
+    assert ardupilot_topics(tmp_path / 'b' / 'model.sdf') == []
+    for name in ('x500.urdf', 'ros_gz_bridge.yaml', 'vehicle.yaml'):
+        assert (tmp_path / 'a' / name).read_text() == (tmp_path / 'b' / name).read_text()
+
+
+def test_one_autopilot_is_asked_for(tmp_path):
+    """--px4 with --ardupilot is refused: a model flies under one autopilot."""
+    out = run_tool('--out-dir', str(tmp_path / 'v'), '--px4', '--world', 'a', '--ardupilot')
+    assert out.returncode != 0 and 'one autopilot' in out.stderr
+    assert not (tmp_path / 'v').exists()
+
+
+def test_ardupilot_cache_is_its_own():
+    """The cached directory of the ArduPilot variant is not the plain one's, nor PX4's."""
+    with tempfile.TemporaryDirectory() as home:
+        env = dict(os.environ, ROS_HOME=home)
+
+        def cached(*args):
+            out = subprocess.run([str(TOOL), '--config', str(DEFAULT_CONFIG), '--cache', *args],
+                                 capture_output=True, text=True, timeout=180, env=env)
+            assert out.returncode == 0, out.stderr
+            return out.stdout
+
+        plain = cached()
+        ardupilot = cached('--ardupilot')
+        assert len({plain, ardupilot, cached('--px4', '--world', 'a')}) == 3
+        assert cached('--ardupilot') == ardupilot
+        assert ardupilot_topics(Path(plain) / 'model.sdf') == []
+        assert len(ardupilot_topics(Path(ardupilot) / 'model.sdf')) == 4

@@ -8,10 +8,11 @@ or both, and the unit of work and review is a phase.
 
 ## Decisions
 
-- **PX4, not ArduPilot.** The X500's motor interface, rotor order and motor
-  constants are PX4's, so PX4 flies the model as it is. ArduCopter would
-  need a bridge between `ArduPilotPlugin`'s one `Double` per channel and
-  `MulticopterMotorModel`'s `Actuators`, which nobody ships.
+- **PX4 first.** The X500's motor interface, rotor order and motor
+  constants are PX4's, so PX4 flies the model as it is. ArduCopter needs a
+  bridge between `ArduPilotPlugin`'s one `Double` per channel and
+  `MulticopterMotorModel`'s `Actuators`; it came later, with its own
+  [spec](ardupilot-sitl-spec.md). The two live side by side.
 - **PX4 `v1.18.0`**, the first release that builds against Lyrical's Gazebo.
 - **No plugin of PX4's in the model or the world.** PX4's own process
   connects to a simulation that is already running (`PX4_GZ_STANDALONE`).
@@ -50,8 +51,8 @@ to follow, with what must happen at each step.
   not resolved by rosdep.
 - CI does not install or run an autopilot. Rosdep keys and packaging for it
   are out of scope.
-- Out of scope: the gimbal and the companion computer under PX4, wind,
-  ArduPilot.
+- Out of scope: the gimbal and the companion computer under PX4, wind.
+  ArduPilot has a spec of its own.
 
 ### Phase 0: toolchain and a setup page
 

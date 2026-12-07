@@ -145,3 +145,13 @@ With [PX4 set up](../getting-started/px4-setup.md):
 
 px4-mission
 ```
+
+## ArduPilot
+
+With [ArduPilot set up](../getting-started/ardupilot-setup.md):
+
+```{toctree}
+:maxdepth: 1
+
+ardupilot-mission
+```
