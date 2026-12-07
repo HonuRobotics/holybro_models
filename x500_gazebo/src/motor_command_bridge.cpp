@@ -23,6 +23,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -86,6 +87,7 @@ void MotorCommandBridge::Configure(
 
   // Each topic and the actuator it commands
   std::vector<std::pair<std::size_t, std::string>> topics;
+  std::set<int> seen;
   std::size_t count = 0;
   auto sdf = _sdf->Clone();
   for (auto elem = sdf->FindElement("command_topic"); elem;
@@ -97,6 +99,13 @@ void MotorCommandBridge::Configure(
       gzerr << "[MotorCommandBridge] <command_topic> needs a topic and an "
             << "actuator attribute from 0 to " << kMaxActuators - 1
             << "; [" << topic << "] is left out\n";
+      continue;
+    }
+    // Two topics for one actuator would leave the motor meant for the
+    // second one at 0, without a word.
+    if (!seen.insert(actuator).second) {
+      gzerr << "[MotorCommandBridge] actuator " << actuator << " has a "
+            << "<command_topic> already; [" << topic << "] is left out\n";
       continue;
     }
     topics.emplace_back(static_cast<std::size_t>(actuator), topic);
