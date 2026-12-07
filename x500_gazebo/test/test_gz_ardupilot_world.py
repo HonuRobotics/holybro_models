@@ -35,6 +35,23 @@ IMU = '/world/x500_ardupilot/model/x500/link/ardupilot_sensors/sensor/ardupilot_
 # The joint turns this much slower than the rotor (rotorVelocitySlowdownSim).
 SLOWDOWN = 10.0
 
+# The bridge alone in a model, with two topics for its first actuator.
+BRIDGE_WORLD = """<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="bridge_alone">
+    <model name="dupes">
+      <link name="link"/>
+      <plugin filename="x500-motor-command-bridge-system"
+              name="x500_gazebo::MotorCommandBridge">
+        <command_topic actuator="0">/dupes/first</command_topic>
+        <command_topic actuator="0">/dupes/second</command_topic>
+        <command_topic actuator="1">/dupes/third</command_topic>
+      </plugin>
+    </model>
+  </world>
+</sdf>
+"""
+
 gz = make_cli('gz')
 
 
@@ -137,6 +154,25 @@ def test_a_bad_number_stops_the_rotor_and_no_more(sim):
     command_until(sim, 0, 200,
                   lambda speeds: speeds[0] == pytest.approx(200 / SLOWDOWN, abs=0.5))
     command_until(sim, 0, 0, lambda speeds: abs(speeds[0]) < 0.5)
+
+
+def test_a_second_topic_for_an_actuator_is_reported_and_left_out(tmp_path):
+    """
+    An actuator takes one topic: the first is kept and the second is named.
+
+    Both taken, they would write the same number, and the motor the second
+    was meant for would stay at 0 without a word.
+    """
+    world = tmp_path / 'bridge_alone.sdf'
+    world.write_text(BRIDGE_WORLD)
+    env = dict(os.environ, GZ_PARTITION=f'test_{uuid.uuid4().hex[:8]}')
+    code, out, err = gz(env, 'sim', '-s', '-r', '--iterations', '5', '-v', '3', str(world),
+                        timeout=60)
+    log = out + err
+    assert code == 0, log
+    assert log.count('actuator 0 has a <command_topic> already; '
+                     '[/dupes/second] is left out') == 1, log
+    assert '2 motors of [dupes]' in log, log
 
 
 def test_ros_side_topics_are_still_there(sim):
