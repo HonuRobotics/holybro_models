@@ -43,7 +43,8 @@ class MotorCommandBridgePrivate;
 /// `Actuators` component. Each step this writes that component: a
 /// `<command_topic>` gives the speed, in rad/s, of the actuator its
 /// attribute names, from 0. An actuator nothing was heard for is 0, and so
-/// is a value that is not a finite number.
+/// is a value that is not a finite number. An actuator takes one topic: a
+/// second `<command_topic>` for it is reported and left out.
 ///
 /// While the component is there the motor models do not listen to their
 /// topic: a model with this plugin is flown by what publishes the numbers.
