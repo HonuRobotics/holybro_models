@@ -19,10 +19,17 @@ BlueBoat and the BlueROV2: one installation serves the three vehicles.
 ## Prerequisites
 
 [Install the models](installation.md) into a colcon workspace; `~/ws` below.
+Then the system packages ArduPilot is built with:
 
 ```bash
-sudo apt install python3-venv
+sudo apt install build-essential ccache g++ gawk git make wget libtool \
+  libxml2-dev libxslt1-dev python3-dev python3-pip python3-venv \
+  python3-setuptools python3-numpy python3-pyparsing python3-psutil \
+  python3-pexpect
 ```
+
+ArduPilot's own installer is not used here: see
+[Why not ArduPilot's installer](#why-not-ardupilots-installer).
 
 ## What gets installed
 
@@ -30,7 +37,7 @@ sudo apt install python3-venv
 |---|---|---|---|
 | ArduPilot | the flight code, built as a PC program, `arducopter`, and `sim_vehicle.py`, which starts it | source, `waf` | `~/ws/thirdparty/ardupilot` |
 | `ardupilot_gazebo` | a Gazebo plugin, `ArduPilotPlugin`, that the model loads and ArduPilot talks to | source, `cmake` | `~/ws/thirdparty/ardupilot_gazebo` |
-| A Python environment | ArduPilot's tools and MAVProxy, its command line ground station | ArduPilot's own installer | inside the ArduPilot checkout |
+| A Python environment | MAVProxy, ArduPilot's command line ground station, and what it needs | `venv` and `pip` | inside the ArduPilot checkout |
 | QGroundControl | a ground station with a map | AppImage download | anywhere; optional |
 
 Unlike PX4, something is added to Gazebo: the plugin. This repository adds
@@ -70,22 +77,21 @@ Gazebo. It leaves `build/libArduPilotPlugin.so`.
 
 ## Build ArduCopter
 
-ArduPilot's tools want versions of some Python packages that differ from
-the system's, so they go in an environment of their own:
+MAVProxy is not an Ubuntu package and Ubuntu's own Python takes nothing
+from `pip`, so it goes in an environment of its own, which sees the system's
+packages too:
 
 ```bash
 cd ~/ws/thirdparty/ardupilot
 python3 -m venv --system-site-packages venv-ardupilot
-DO_PYTHON_VENV_ENV=0 Tools/environment_install/install-prereqs-ubuntu.sh
-
 source venv-ardupilot/bin/activate
+pip install MAVProxy future
+
 ./waf configure --board sitl
 ./waf copter
 ```
 
-The installer asks before each step. Say yes to the packages, and no when
-it offers to add `Tools/autotest` to your `PATH`: the script below does
-that. It leaves `build/sitl/bin/arducopter`.
+It leaves `build/sitl/bin/arducopter`.
 
 ## Environment
 
@@ -133,10 +139,11 @@ gz sim -r iris_runway.sdf
 In the second:
 
 ```bash
-D=$ARDUPILOT_DIR/Tools/autotest/default_params
-sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --console --map -w \
-  --add-param-file=$D/copter.parm --add-param-file=$D/gazebo-iris.parm
+sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --console --map -w
 ```
+
+It prints `Using defaults from` and two files, `copter.parm` and
+`gazebo-iris.parm`: the frame `gazebo-iris` brings the Iris's parameters.
 
 Wait for `EKF3 IMU0 origin set` in the console, about 25 s, and ten
 seconds more. Then at the prompt:
@@ -155,7 +162,7 @@ inconsistent`, it was too early: wait a few seconds and type it again.
 
 ## Troubleshooting
 
-**`Could not find a package configuration file provided by "gz-sim8"`
+**`Could not find a package configuration file provided by "gz-cmake3"`
 building the plugin**: `GZ_VERSION` is not `jetty` in that shell.
 
 **`gstreamer-1.0` not found building the plugin**: its camera plugin needs
@@ -166,8 +173,13 @@ GStreamer's development packages, whether or not you use it:
 in this shell.
 
 **`No such file or directory: 'mavproxy.py'`**, or **`No module named
-'future'`**: the installer's `pip` step stopped half way. With the
-environment active, `pip install MAVProxy future`.
+'future'`**: the environment lacks its packages. With it active,
+`pip install MAVProxy future`.
+
+**`E: Unable to locate package python3-argparse`**, or **`error:
+externally-managed-environment`**: that is ArduPilot's installer, which
+this page does not use. Follow [Prerequisites](#prerequisites) and
+[Build ArduCopter](#build-arducopter) instead.
 
 **`No JSON sensor message received, resending servos`, over and over**:
 ArduPilot is running and nothing answers it. Gazebo is not running, is
@@ -175,8 +187,10 @@ paused, or the model in it has no `ArduPilotPlugin`: check that
 `GZ_SIM_SYSTEM_PLUGIN_PATH` has `ardupilot_gazebo/build` in the shell that
 started Gazebo.
 
-**`PreArm: Motors: Check frame class and type`**: the parameter files were
-not loaded. Keep both `--add-param-file` arguments.
+**`PreArm: Motors: Check frame class and type`**: ArduCopter started
+without the Iris's parameters. `-f gazebo-iris` brings them: check that
+argument, and that `sim_vehicle.py` printed `Using defaults from` with the
+two files.
 
 ## Reference
 
@@ -190,7 +204,20 @@ vehicles run with it. When a pin moves, this page and
 
 ### Why an environment of its own
 
-Ubuntu's Python is managed by the system, and ArduPilot pins `empy` 3 where
-ROS 2 uses 4: installed system wide, ArduPilot's list would break `colcon`.
-PX4 has the same need and its own environment. One shell holds one of
-them, so run each autopilot in a shell of its own.
+Ubuntu's Python is managed by the system: `pip install` into it ends with
+`externally-managed-environment`, and MAVProxy has no Ubuntu package. The
+environment is made with `--system-site-packages`, so ArduPilot's build
+finds the system's packages in it as well, `empy` among them. PX4 has the
+same need and its own environment. One shell holds one of them, so run each
+autopilot in a shell of its own.
+
+### Why not ArduPilot's installer
+
+ArduPilot installs what it needs with
+`Tools/environment_install/install-prereqs-ubuntu.sh`. At 4.7.1 it does not
+know Ubuntu 26.04: it asks `apt` for `python3-argparse`, which does not
+exist, and stops there. Past that, its `pip` step would go to the system's
+Python, which Ubuntu refuses. So this page does its two steps by hand: the
+packages under [Prerequisites](#prerequisites) are taken from the
+installer's list, and `pip install MAVProxy future` is all of its Python
+list that the build and the check above need.
