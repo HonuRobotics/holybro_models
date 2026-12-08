@@ -171,6 +171,7 @@ if(BUILD_TESTING)
   # PX4 SITL: what PX4 needs from this package, checked with no PX4 around.
   ament_add_pytest_test(test_px4_params test/test_px4_params.py TIMEOUT 120)
   ament_add_pytest_test(test_px4_mission test/test_px4_mission.py TIMEOUT 120)
+  ament_add_pytest_test(test_px4_mission_link test/test_px4_mission_link.py TIMEOUT 120)
   ament_add_pytest_test(test_gz_px4_world test/test_gz_px4_world.py TIMEOUT 420
     NOCAPTURE)
   # ArduPilot SITL: what ArduCopter needs from this package, checked with no

@@ -33,6 +33,7 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_parts test/test_parts.py TIMEOUT 180)
+  ament_add_pytest_test(test_assembly test/test_assembly.py TIMEOUT 120)
 endif()
 
 ament_package()
