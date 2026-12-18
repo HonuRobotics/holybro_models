@@ -1,4 +1,4 @@
-# How to guides
+# How-to guides
 
 ## Change the loadout
 
@@ -59,57 +59,7 @@ the config as used. Because the directory holds a `model.sdf` next to a
 `model.config`, it works as a `model://` root on `GZ_SIM_RESOURCE_PATH`.
 Add `--name <name>` to generate an instance under another name.
 
-## Several vehicles
-
-Every instance of the vehicle goes by one name, which is at once its
-Gazebo model name, its topic namespace (`/<name>/...` on both the Gazebo
-and the ROS side, joint states included) and its TF prefix (`<name>/`
-in front of every frame and every sensor `frame_id`). A name is letters,
-digits and underscores, starting with a letter; the generator refuses
-anything else.
-
-The launch argument is the name. `sim.launch.xml` always passes `name:=`,
-`x500` by default, to `configure_vehicle.py --name`, which applies it to the
-config before generating the artifacts, so the model name, the plugin
-topics, the frames and the bridge cannot disagree. A `topic_namespace` in a
-custom config is therefore overridden by the launch; it only names the
-instance when the generator runs without `--name`. `x`, `y`, `z`, `roll`,
-`pitch` and `yaw` place the instance:
-
-```bash
-ros2 launch x500_gazebo sim.launch.xml name:=uav_b x:=2 yaw:=1.57
-```
-
-Per part `topic`, `gz_topic` and `ros_topic` overrides go under the
-instance name too, so two instances of one config never share a topic; an
-override that starts with a slash is used as given and is then shared.
-`extra_bridge_topics` are appended to the bridge config verbatim, so they
-are shared by every instance too.
-
-`sim.launch.xml` starts a Gazebo server of its own, so running it twice
-gives two simulations, not two quads. Several instances share one world
-through gz-maritime, whose simulation launch names no vehicle and whose
-spawn launch adds any vehicle by name and pose, running this generator for
-it:
-
-```bash
-ros2 launch kai_bringup simulation.launch.xml world:=$(ros2 pkg prefix --share x500_gazebo)/worlds/x500_ground.sdf
-```
-
-then, one command per quad:
-
-```bash
-x500="$(ros2 pkg prefix x500_gazebo)/lib/x500_gazebo/configure_vehicle.py --config $(ros2 pkg prefix --share x500_description)/config/x500.yaml"
-ros2 launch kai_bringup spawn_vehicle.launch.xml name:=uav_a y:=2 z:=0.25 generator:="$x500"
-ros2 launch kai_bringup spawn_vehicle.launch.xml name:=uav_b y:=-2 z:=0.25 generator:="$x500"
-```
-
-Each quad gets its topics under its name, its own bridge and
-`robot_state_publisher` in its namespace and its own TF prefix; the clock
-is bridged once by the simulation launch, which drops the `/clock` entry
-this bridge config carries. To run several **simulations** side by side
-instead, give each Gazebo instance its own `GZ_PARTITION` and each ROS
-graph its own `ROS_DOMAIN_ID`.
+## Check an assembly
 
 To confirm a config and an assembled URDF still agree:
 
@@ -136,23 +86,11 @@ edits, so that its topics reach Gazebo and the bridge:
 
 The GPS mast is the worked example to copy from for both.
 
-## PX4
+## Several vehicles, and autopilots
 
-With [PX4 set up](../getting-started/px4-setup.md):
+In the gz-maritime docs:
 
-```{toctree}
-:maxdepth: 1
-
-px4-mission
-```
-
-## ArduPilot
-
-With [ArduPilot set up](../getting-started/ardupilot-setup.md):
-
-```{toctree}
-:maxdepth: 1
-
-ardupilot-mission
-ardupilot-launch
-```
+- [Several vehicles on one ocean](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/worlds/several-vehicles.html#several-x500s)
+- [Fly a mission with PX4](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/autopilot/mission-x500-px4.html)
+- [Fly a mission with ArduPilot](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/autopilot/mission-x500-ardupilot.html)
+- [ArduPilot with the launch](https://honurobotics.github.io/gz-maritime/lyrical/how-to/ardupilot-launch.html)

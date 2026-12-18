@@ -10,7 +10,6 @@ running
 actuators
 sensors
 configuration
-visual_asset_commission
 ```
 
 ## The default vehicle
