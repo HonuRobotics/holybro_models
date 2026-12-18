@@ -24,7 +24,7 @@ honu_github = ('HonuRobotics', 'holybro_models')
 # (`page.md#section-title`) in a way GitHub renders too.
 myst_heading_anchors = 3
 
-# Old paths of pages moved in the documentation refactor (docs/reference/design/documentation/design.md
+# Old paths of pages moved in the documentation refactor (docs/design/documentation/design.md
 # in gz-maritime), so published links keep working. Entries for later moves
 # are optional while the project is in active development.
 redirects = {
