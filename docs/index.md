@@ -2,6 +2,14 @@
 
 Simulation models of [Holybro](https://holybro.com) vehicles for ROS 2 and Gazebo, starting with the X500 quadcopter.
 
+```{figure} img/x500-studio.jpg
+:alt: The X500 model
+:width: 60%
+:target: vehicles/x500/index.html
+
+X500 (UAV)
+```
+
 ## Where to start
 
 - Setup:
