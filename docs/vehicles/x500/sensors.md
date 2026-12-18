@@ -46,7 +46,7 @@ The world needs `gz-sim-sensors-system` and a GPU for the camera; the worlds
 here run it, and it stays idle while no camera is fitted.
 
 `<name>` is the instance name, `x500` for the default instance, or
-whatever the quad was spawned as ([Several vehicles](../../how-to/index.md#several-vehicles)).
+whatever the quad was spawned as ([Several vehicles](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/worlds/several-vehicles.html#several-x500s)).
 A part topic follows the part's own name (`gps` above), so a part renamed
 or removed in the config moves or drops its topics
 ([Configuration](configuration.md)).
