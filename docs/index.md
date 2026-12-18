@@ -1,6 +1,6 @@
 # Holybro Models
 
-Simulation ready models of [Holybro](https://holybro.com) vehicles for **ROS 2** and **Gazebo**, starting with the X500 quadcopter.
+Simulation ready models of [Holybro](https://holybro.com) vehicles for ROS 2 and Gazebo, starting with the X500 quadcopter.
 
 ## Where to start
 
