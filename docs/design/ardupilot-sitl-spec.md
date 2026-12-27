@@ -134,7 +134,7 @@ for its home, and with 0 where the plan leaves a parameter unused.
 
 *Verified by (automated):* the mission tests PX4 has still pass on the
 shared code; the plan as sent to ArduPilot. *(human):*
-[Fly a mission with ArduPilot](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/autopilot/mission-x500-ardupilot.html): every item
+[Fly an X500 mission with ArduPilot](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/autopilot/mission-x500-ardupilot.html): every item
 reached, lands and disarms.
 
 ### Phase 4: the launch, several vehicles, both at once
