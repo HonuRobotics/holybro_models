@@ -24,7 +24,7 @@ It builds PX4's environment (the world and model to attach to, the airframe,
 every parameter of the parameters file as PX4_PARAM_<NAME>, and GZ_IP set to
 this computer unless you set it) and replaces itself with `px4`, whose prompt
 you are left at. PX4 is looked for in
---px4-dir or $PX4_DIR; see docs getting-started/px4-setup.
+--px4-dir or $PX4_DIR; see gz-maritime docs, tutorials/autopilot/px4-setup.
 
 --print-env prints that environment, one `export` a line, and stops: for a
 look at what PX4 would be given, or to start PX4 some other way.
@@ -94,11 +94,11 @@ def px4_binary(px4_dir):
     """Return PX4's SITL binary under a checkout, or exit saying how to get it."""
     if not px4_dir:
         sys.exit('PX4 not found: give --px4-dir or set PX4_DIR '
-                 '(docs getting-started/px4-setup)')
+                 '(gz-maritime docs, tutorials/autopilot/px4-setup)')
     binary = pathlib.Path(px4_dir) / 'build' / 'px4_sitl_default' / 'bin' / 'px4'
     if not binary.is_file():
         sys.exit(f'{binary} does not exist: build PX4 with `make px4_sitl_default` '
-                 '(docs getting-started/px4-setup)')
+                 '(gz-maritime docs, tutorials/autopilot/px4-setup)')
     return binary
 
 
