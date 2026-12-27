@@ -60,7 +60,7 @@ to follow, with what must happen at each step.
 says how, written alongside the work.
 
 *Verified by (human)* the procedure in
-[Set up PX4 SITL](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/autopilot/px4-setup.html), ending with a `px4`
+[Set up PX4 SITL](https://honurobotics.github.io/gz-maritime/lyrical/how-to/autopilot/px4-setup.html), ending with a `px4`
 binary that prints its usage.
 
 ### Phase 1: the PX4 variant of the model

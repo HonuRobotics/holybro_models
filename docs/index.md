@@ -18,7 +18,7 @@ X500 (UAV)
 - Run the X500: [Running the simulation](vehicles/x500/running.md).
 - [Vehicles](vehicles/index.md): the X500 manual, with launch arguments, topics and configuration.
 - [How-to guides](how-to/index.md): change the loadout, generate the artifacts yourself, add a part.
-- [Reference](reference/index.md): the config schema, the parts catalog, topics and packages.
+- [Reference](reference/index.md): the config schema, the parts catalog, topics, packages and starter scripts.
 - [Design](design/index.md): how the model is built and why, and the SITL specs.
 - [Contributing](contributing/index.md)
 
