@@ -13,9 +13,9 @@ interfaces and the design of the parts pipeline.
 ## Quick start
 
 ```bash
-mkdir -p ~/ws/src
-cd ~/ws/src && git clone https://github.com/HonuRobotics/holybro_models.git
-cd ~/ws
+mkdir -p ~/maritime_ws/src
+cd ~/maritime_ws/src && git clone https://github.com/HonuRobotics/holybro_models.git
+cd ~/maritime_ws
 rosdep update
 rosdep install --from-paths src --ignore-packages-from-source --default-yes
 colcon build --merge-install
