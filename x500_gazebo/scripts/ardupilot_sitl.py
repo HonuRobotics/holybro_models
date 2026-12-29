@@ -80,7 +80,8 @@ def main(argv=None):
     share = pathlib.Path(get_package_share_directory('x500_gazebo'))
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('--instance', type=int, default=0,
-                    help='ArduPilot instance number; one per vehicle (default: 0)')
+                    help='ArduPilot instance number; one per vehicle, each moving '
+                         "ArduPilot's ports by 10 (default: 0)")
     ap.add_argument('--params', default=str(share / 'params' / 'x500_ardupilot.params'),
                     help='parameters file (default: the packaged x500_ardupilot.params)')
     ap.add_argument('--home', default=HOME, metavar='LAT,LON,ALT,HEADING',
@@ -88,7 +89,7 @@ def main(argv=None):
                          'the worlds of this package)')
     ap.add_argument('--keep-params', action='store_true',
                     help='keep the parameters the last run saved, instead of '
-                         'starting from the files again')
+                         "starting from the files again (leaves out sim_vehicle.py's -w)")
     ap.add_argument('--ardupilot-dir', default=os.environ.get('ARDUPILOT_DIR'),
                     help='the ArduPilot checkout (default: $ARDUPILOT_DIR)')
     ap.add_argument('--print', action='store_true', dest='show',

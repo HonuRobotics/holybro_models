@@ -24,12 +24,14 @@
   and its slot / frame links.
   Slots other parts fit into, as frames <name>_<slot>:
     rotor_0 .. rotor_3: quad X rotors (PX4 order: 0 front right ccw,
-      1 rear left ccw, 2 front left cw, 3 rear right cw); the rotor index
+      1 rear left ccw, 2 front left cw, 3 rear right cw); default the
+      matching prop_1045_ccw or prop_1045_cw; the rotor index
       feeds the motor command bus, so keep the default instance names
     battery: battery_4s; default battery_4s
     companion: companion_computer; default none
     gps: gps_mast; default gps_mast
     gimbal: gimbal_camera; default none
+  This comment is the reference for the slots: the docs link here.
 -->
 <robot xmlns:xacro="http://ros.org/wiki/xacro">
 

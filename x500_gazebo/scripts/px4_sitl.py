@@ -119,8 +119,9 @@ def main(argv=None):
     ap.add_argument('--px4-dir', default=os.environ.get('PX4_DIR'),
                     help='the PX4 checkout (default: $PX4_DIR)')
     ap.add_argument('--daemon', action='store_true',
-                    help='no PX4 prompt; commands go through the px4-* clients. '
-                         'PX4 still runs in the foreground of this shell')
+                    help='no PX4 prompt; commands go through the px4-* clients, in '
+                         '$PX4_DIR/build/px4_sitl_default/bin. PX4 still runs in the '
+                         'foreground of this shell: add & to have the shell back')
     ap.add_argument('--print-env', action='store_true',
                     help='print the environment PX4 would get, and stop')
     args = ap.parse_args(argv)

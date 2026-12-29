@@ -14,19 +14,24 @@ bus ([Actuators](actuators.md)).
 ![](../../img/x500.png)
 
 To run a custom vehicle instead, pass a loadout file with `config_file:=`;
-the [configuration page](configuration.md) lists the slots and
+the [configuration page](configuration.md) describes the slots and
 [Change the loadout](../../how-to/index.md) walks through writing one.
 
-| Argument | Default | Meaning |
-|---|---|---|
-| `config_file` | the shipped config | Vehicle loadout, expanded at launch. |
-| `name` | `x500` | Instance name: the Gazebo model name, the topic namespace (`/<name>/...`) and the TF prefix; letters, digits and underscores. See [Run several instances](https://honurobotics.github.io/gz-maritime/lyrical/how-to/several-vehicles.html#names-and-overrides). |
-| `x`, `y`, `z` | `0`, `0`, `0.25` | Spawn position (m); the default drops onto the landing gear. |
-| `roll`, `pitch`, `yaw` | `0` | Spawn orientation (rad). |
-| `world` | the ground world | Vehicle free world SDF to spawn into. |
-| `gui` | `true` | Start the Gazebo GUI. |
-| `rviz` | `false` | Start RViz on the instance's frames. |
-| `use_composition` | `true` | Run the server, the bridge and the state publisher in one process. |
+To see every argument with its default and what it does:
+
+```bash
+ros2 launch x500_gazebo sim.launch.xml --show-args
+```
+
+They are declared in [`sim.launch.xml`](https://github.com/HonuRobotics/holybro_models/blob/lyrical/x500_gazebo/launch/sim.launch.xml). The most used:
+
+- `config_file`: the vehicle loadout, expanded at launch.
+- `name`: the instance name, which is the Gazebo model name, the topic namespace (`/<name>/...`) and the TF prefix. See [Run several instances](https://honurobotics.github.io/gz-maritime/lyrical/how-to/several-vehicles.html#names-and-overrides).
+- `x`, `y`, `z`, `roll`, `pitch`, `yaw`: where the vehicle is spawned. By default it drops onto the landing gear.
+- `world`: the world it is spawned into.
+- `gui`: `gui:=false` runs without the Gazebo window.
+- `rviz`: `rviz:=true` starts RViz on the instance's frames.
+- `ardupilot`: `ardupilot:=true` spawns the variant ArduPilot can fly, in a world with the time step it needs ([ArduPilot with the launch](https://honurobotics.github.io/gz-maritime/lyrical/how-to/autopilot/ardupilot-launch.html)).
 
 ## Choosing the world
 
