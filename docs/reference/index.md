@@ -107,6 +107,8 @@ sim_vehicle.py -v ArduCopter -f quad --model JSON -I 0 -l 47.397971,8.546164,0,9
 - `-l` is where the worlds here are, and the way the quad faces: east.
 - `-w` starts from the files, not from what the last run saved.
 
+`ardupilot_sitl.py` has options of its own:
+
 - `--instance N` is for a second vehicle.
 - `--params FILE` uses another parameters file in place of the packaged one.
 - `--home LAT,LON,ALT,HEADING` starts at another place on the Earth.

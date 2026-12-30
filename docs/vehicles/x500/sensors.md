@@ -2,8 +2,9 @@
 
 Sensors are parts fitted into slots, with one exception: the IMU,
 barometer and magnetometer belong to the airframe itself, as the
-autopilot carries them on the real vehicle. The slots and their accepted
-types are in the [configuration page](configuration.md), and new sensor
+autopilot carries them on the real vehicle. The slots, and where the types
+each accepts are documented, are on the
+[configuration page](configuration.md), and new sensor
 parts can be added following the [Add a part](../../how-to/index.md)
 guide.
 

@@ -59,6 +59,8 @@
       parts             list of slot entries and free placements
       slots             list of ad hoc slots: mount points the parts do not
                         declare themselves
+      hull_displacement, buoyancy
+                        accepted, and used by nothing in this repository
       extra_bridge_topics
                         list appended verbatim to the generated ros_gz bridge
                         config, in its native syntax
