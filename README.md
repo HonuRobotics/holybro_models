@@ -7,15 +7,16 @@ Targets **ROS 2 Lyrical + Gazebo Jetty** (the default pairing on Ubuntu
 
 **Documentation: <https://honurobotics.github.io/holybro_models/>**
 
-The site covers installation, running and configuring the X500, the ROS
-interfaces and the design of the parts pipeline.
+The site covers running and configuring the X500, the ROS interfaces and
+the design of the parts pipeline. Setup and the autopilot tutorials are in
+the [gz-maritime docs](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/index.html).
 
 ## Quick start
 
 ```bash
-mkdir -p ~/ws/src
-cd ~/ws/src && git clone https://github.com/HonuRobotics/holybro_models.git
-cd ~/ws
+mkdir -p ~/maritime_ws/src
+cd ~/maritime_ws/src && git clone https://github.com/HonuRobotics/holybro_models.git
+cd ~/maritime_ws
 rosdep update
 rosdep install --from-paths src --ignore-packages-from-source --default-yes
 colcon build --merge-install

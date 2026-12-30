@@ -25,7 +25,7 @@ It asks for ArduCopter against the JSON interface the model's ArduPilotPlugin
 speaks, with ArduPilot's defaults for a simulated copter and then the
 parameters file of this package, and replaces itself with sim_vehicle.py,
 whose MAVProxy prompt you are left at. ArduPilot is looked for in
---ardupilot-dir or $ARDUPILOT_DIR; see docs getting-started/ardupilot-setup.
+--ardupilot-dir or $ARDUPILOT_DIR; see gz-maritime docs, tutorials/autopilot/ardupilot-setup.
 
 Options this does not know go to sim_vehicle.py as they are (--console,
 --map, --no-mavproxy and the rest).
@@ -52,14 +52,14 @@ def sim_vehicle(ardupilot_dir):
     """Return sim_vehicle.py and the copter defaults under a checkout, or exit saying why."""
     if not ardupilot_dir:
         sys.exit('ArduPilot not found: give --ardupilot-dir or set ARDUPILOT_DIR '
-                 '(docs getting-started/ardupilot-setup)')
+                 '(gz-maritime docs, tutorials/autopilot/ardupilot-setup)')
     autotest = pathlib.Path(ardupilot_dir) / 'Tools' / 'autotest'
     tool = autotest / 'sim_vehicle.py'
     defaults = autotest / 'default_params' / 'copter.parm'
     for needed in (tool, defaults):
         if not needed.is_file():
             sys.exit(f'{needed} does not exist: is {ardupilot_dir} an ArduPilot checkout? '
-                     '(docs getting-started/ardupilot-setup)')
+                     '(gz-maritime docs, tutorials/autopilot/ardupilot-setup)')
     return tool, defaults
 
 

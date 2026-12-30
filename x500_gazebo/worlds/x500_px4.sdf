@@ -12,7 +12,7 @@
 
       ros2 run x500_gazebo px4_sitl.py
 
-  See docs getting-started/px4-first-flight.
+  See gz-maritime docs, tutorials/autopilot/x500-px4.
 
   The world's name is part of the topics PX4 reads the sensors from, and
   model://x500_with_px4 is generated for this one: rename the world and PX4

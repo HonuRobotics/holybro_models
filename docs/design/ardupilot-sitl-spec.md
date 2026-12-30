@@ -70,7 +70,7 @@ to follow, with what must happen at each step.
 Gazebo, and the page that says how.
 
 *Verified by (human)* the procedure in
-[Set up ArduPilot SITL](../getting-started/ardupilot-setup.md), ending with
+[Set up ArduPilot SITL](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/autopilot/ardupilot-setup.html), ending with
 upstream's Iris taking off.
 
 ### Phase 1: the ArduPilot variant of the model
@@ -119,7 +119,7 @@ command: ArduCopter, the JSON interface the plugin speaks, ArduPilot's
 *Verified by (automated):* the frame, the output band and the thrust curve
 of the parameters file agree with the generated model; the starter builds
 the command, for the default vehicle and for another. *(human):*
-[Fly the X500 with ArduPilot](../getting-started/ardupilot-first-flight.md):
+[Fly the X500 with ArduPilot](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/autopilot/x500-ardupilot.html):
 takes off to 5 m, holds, turns both ways, lands and disarms.
 
 ### Phase 3: a mission
@@ -134,7 +134,7 @@ for its home, and with 0 where the plan leaves a parameter unused.
 
 *Verified by (automated):* the mission tests PX4 has still pass on the
 shared code; the plan as sent to ArduPilot. *(human):*
-[Fly a mission with ArduPilot](../how-to/ardupilot-mission.md): every item
+[Fly a mission with ArduPilot](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/autopilot/mission-x500-ardupilot.html): every item
 reached, lands and disarms.
 
 ### Phase 4: the launch, several vehicles, both at once
@@ -150,4 +150,4 @@ option the launch takes a copy of it at 1 ms, `worlds/x500_ground_1ms.sdf`.
 *Verified by (automated):* the launch takes the 1 ms world and spawns the
 variant, with the ROS side as without the option; the 1 ms world is the
 ground but for its step; an instance number moves the port. *(human):*
-[ArduPilot with the launch](../how-to/ardupilot-launch.md).
+[ArduPilot with the launch](https://honurobotics.github.io/gz-maritime/lyrical/how-to/ardupilot-launch.html).
