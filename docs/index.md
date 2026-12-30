@@ -15,6 +15,7 @@ X500 (UAV)
 - Setup:
     - [gz-maritime, Tutorials](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/index.html) to set up the companion `gz-maritime` environment.
     - [gz-maritime, Autopilots](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/autopilot/index.html): the X500 flying with PX4 or ArduPilot.
+- Run the X500: [Running the simulation](vehicles/x500/running.md).
 - [Vehicles](vehicles/index.md): the X500 manual, with launch arguments, topics and configuration.
 - [How-to guides](how-to/index.md): change the loadout, generate the artifacts yourself, add a part.
 - [Reference](reference/index.md): the config schema, the parts catalog, topics and packages.

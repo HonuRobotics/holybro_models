@@ -7,8 +7,9 @@ Targets **ROS 2 Lyrical + Gazebo Jetty** (the default pairing on Ubuntu
 
 **Documentation: <https://honurobotics.github.io/holybro_models/>**
 
-The site covers installation, running and configuring the X500, the ROS
-interfaces and the design of the parts pipeline.
+The site covers running and configuring the X500, the ROS interfaces and
+the design of the parts pipeline. Setup and the autopilot tutorials are in
+the [gz-maritime docs](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/index.html).
 
 ## Quick start
 
