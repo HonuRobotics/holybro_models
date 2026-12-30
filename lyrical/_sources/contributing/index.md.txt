@@ -1,6 +1,4 @@
-# Project
-
-## Contributing
+# Contributing
 
 Pull requests target the `lyrical` branch and need the CI checks green; the
 developer workflow (build, test, lint) is in the repository's
@@ -21,9 +19,4 @@ package, bloom into rosdistro) once the interfaces settle.
 
 ## Specs
 
-```{toctree}
-:maxdepth: 1
-
-px4-sitl-spec
-ardupilot-sitl-spec
-```
+The SITL specs are under [Design](../design/index.md).

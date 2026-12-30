@@ -18,7 +18,7 @@ face, the face where two parts seat. The airframe is the base part, and its
 datum is `base_link`; every other part is a component, its datum where it
 mounts.
 
-```{figure} images/datums.png
+```{figure} ../vehicles/x500/images/datums.png
 :alt: The nine X500 parts, each with its origin marked and its axes drawn: x forward in red, y left in green, z up in blue
 
 Each part's origin and axes in the part frame, after the fixed rotation from

@@ -2,7 +2,7 @@
 
 The plan for flying the X500 under PX4 in simulation, stated so each part
 can be verified. It follows the form of `bluerobotics_models`'
-[SITL spec](https://honurobotics.github.io/bluerobotics_models/lyrical/developers/specs/SITL_SPEC.html):
+[SITL spec](https://honurobotics.github.io/bluerobotics_models/lyrical/design/specs/SITL_SPEC.html):
 the spec and the source are both editable, a pull request may change either
 or both, and the unit of work and review is a phase.
 
@@ -60,7 +60,7 @@ to follow, with what must happen at each step.
 says how, written alongside the work.
 
 *Verified by (human)* the procedure in
-[Set up PX4 SITL](../getting-started/px4-setup.md), ending with a `px4`
+[Set up PX4 SITL](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/autopilot/px4-setup.html), ending with a `px4`
 binary that prints its usage.
 
 ### Phase 1: the PX4 variant of the model
@@ -124,7 +124,7 @@ environment:
 *Verified by (automated):* the world loads and the four PX4 topics carry
 data; the parameters file agrees with the rotor positions of the model;
 `px4_sitl.py` builds the environment PX4 needs. *(human):*
-[Fly the X500 with PX4](../getting-started/px4-first-flight.md).
+[Fly the X500 with PX4](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/autopilot/x500-px4.html).
 
 ### Phase 3: a mission, and tuning
 
@@ -133,7 +133,7 @@ and from a script, and the vehicle's parameters adjusted where the model
 differs from PX4's.
 
 *Verified by (automated):* the shipped mission stays above the ground and
-inside the world. *(human):* [Fly a mission](../how-to/px4-mission.md).
+inside the world. *(human):* [Fly a mission](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/autopilot/mission-x500-px4.html).
 
 ### Phase 4: ROS 2, several vehicles, the launch
 

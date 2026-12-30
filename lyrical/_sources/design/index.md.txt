@@ -47,7 +47,7 @@ disagree with the model it is bridging.
 ## Shared machinery
 
 The part contract, `assembly.xacro` and the manifest check are shared with
-[bluerobotics_models](https://honurobotics.github.io/bluerobotics_models/),
+[bluerobotics_models](https://honurobotics.github.io/bluerobotics_models/lyrical/index.html),
 where the design is documented in depth (Slots and assembly, Gazebo
 composition). Extracting the machinery into a common package is planned.
 
@@ -68,3 +68,18 @@ and `x500_gazebo` expands its own copy of the URDF with `gltf_up:=z`.
 The slot positions are the kit's measured ones. The inertias and motor
 constants are still PX4's matched, hover tuned x500 set (BSD 3 Clause,
 `holybro_parts/models/LICENSE`).
+
+## Specs and assets
+
+- [PX4 SITL spec](px4-sitl-spec.md)
+- [ArduPilot SITL spec](ardupilot-sitl-spec.md)
+- [Visual asset commission](x500-visual-asset-commission.md)
+
+```{toctree}
+:hidden:
+:maxdepth: 1
+
+px4-sitl-spec
+ardupilot-sitl-spec
+x500-visual-asset-commission
+```
