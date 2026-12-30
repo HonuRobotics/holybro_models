@@ -26,7 +26,7 @@ ros2 launch x500_gazebo sim.launch.xml --show-args
 They are declared in [`sim.launch.xml`](https://github.com/HonuRobotics/holybro_models/blob/lyrical/x500_gazebo/launch/sim.launch.xml). The most used:
 
 - `config_file`: the vehicle loadout, expanded at launch.
-- `name`: the instance name, which is the Gazebo model name, the topic namespace (`/<name>/...`) and the TF prefix. See [Run several instances](https://honurobotics.github.io/gz-maritime/lyrical/how-to/several-vehicles.html#names-and-overrides).
+- `name`: the instance name, which is the Gazebo model name, the topic namespace (`/<name>/...`) and the TF prefix. See [Multiple vehicles](https://honurobotics.github.io/gz-maritime/lyrical/how-to/several-vehicles.html#names-and-overrides).
 - `x`, `y`, `z`, `roll`, `pitch`, `yaw`: where the vehicle is spawned. By default it drops onto the landing gear.
 - `world`: the world it is spawned into.
 - `gui`: `gui:=false` runs without the Gazebo window.
