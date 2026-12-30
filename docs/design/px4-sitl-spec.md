@@ -1,10 +1,8 @@
 # PX4 SITL spec
 
 The plan for flying the X500 under PX4 in simulation, stated so each part
-can be verified. It follows the form of `bluerobotics_models`'
-[SITL spec](https://honurobotics.github.io/bluerobotics_models/lyrical/design/specs/SITL_SPEC.html):
-the spec and the source are both editable, a pull request may change either
-or both, and the unit of work and review is a phase.
+can be verified. The spec and the source are both editable, a pull request
+may change either or both, and the unit of work and review is a phase.
 
 ## Decisions
 
