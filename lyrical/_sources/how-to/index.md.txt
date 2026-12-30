@@ -90,7 +90,7 @@ The GPS mast is the worked example to copy from for both.
 
 In the gz-maritime docs:
 
-- [Several vehicles on one ocean](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/worlds/several-vehicles.html#several-x500s)
-- [Fly a mission with PX4](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/autopilot/mission-x500-px4.html)
-- [Fly a mission with ArduPilot](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/autopilot/mission-x500-ardupilot.html)
-- [ArduPilot with the launch](https://honurobotics.github.io/gz-maritime/lyrical/how-to/ardupilot-launch.html)
+- [Multiple vehicles](https://honurobotics.github.io/gz-maritime/lyrical/how-to/several-vehicles.html)
+- [Fly an X500 mission with PX4](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/autopilot/mission-x500-px4.html)
+- [Fly an X500 mission with ArduPilot](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/autopilot/mission-x500-ardupilot.html)
+- [ArduPilot with the launch](https://honurobotics.github.io/gz-maritime/lyrical/how-to/autopilot/ardupilot-launch.html)

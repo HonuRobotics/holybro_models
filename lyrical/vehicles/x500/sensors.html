@@ -99,6 +99,11 @@
 <li class="toctree-l2"><a class="reference internal" href="../../reference/index.html#parts-catalog">Parts catalog</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/index.html#topics">Topics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/index.html#packages">Packages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/index.html#starter-scripts">Starter scripts</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../reference/index.html#what-ardupilot-sitl-py-does">What <code class="docutils literal notranslate"><span class="pre">ardupilot_sitl.py</span></code> does</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../reference/index.html#what-px4-sitl-py-does">What <code class="docutils literal notranslate"><span class="pre">px4_sitl.py</span></code> does</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../design/index.html">Design</a><ul>
@@ -187,8 +192,9 @@
 <h1>Sensors<a class="headerlink" href="#sensors" title="Link to this heading"></a></h1>
 <p>Sensors are parts fitted into slots, with one exception: the IMU,
 barometer and magnetometer belong to the airframe itself, as the
-autopilot carries them on the real vehicle. The slots and their accepted
-types are in the <a class="reference internal" href="configuration.html"><span class="std std-doc">configuration page</span></a>, and new sensor
+autopilot carries them on the real vehicle. The slots, and where the types
+each accepts are documented, are on the
+<a class="reference internal" href="configuration.html"><span class="std std-doc">configuration page</span></a>, and new sensor
 parts can be added following the <a class="reference internal" href="../../how-to/index.html"><span class="std std-doc">Add a part</span></a>
 guide.</p>
 <section id="available-sensors">
@@ -290,7 +296,7 @@ left and right edges of the image.</p>
 <p>The world needs <code class="docutils literal notranslate"><span class="pre">gz-sim-sensors-system</span></code> and a GPU for the camera; the worlds
 here run it, and it stays idle while no camera is fitted.</p>
 <p><code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code> is the instance name, <code class="docutils literal notranslate"><span class="pre">x500</span></code> for the default instance, or
-whatever the quad was spawned as (<a class="reference external" href="https://honurobotics.github.io/gz-maritime/lyrical/tutorials/worlds/several-vehicles.html#several-x500s">Several vehicles</a>).
+whatever the quad was spawned as (<a class="reference external" href="https://honurobotics.github.io/gz-maritime/lyrical/how-to/several-vehicles.html#names-and-overrides">Multiple vehicles</a>).
 A part topic follows the part’s own name (<code class="docutils literal notranslate"><span class="pre">gps</span></code> above), so a part renamed
 or removed in the config moves or drops its topics
 (<a class="reference internal" href="configuration.html"><span class="std std-doc">Configuration</span></a>).</p>

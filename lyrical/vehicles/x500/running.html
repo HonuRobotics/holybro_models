@@ -99,6 +99,11 @@
 <li class="toctree-l2"><a class="reference internal" href="../../reference/index.html#parts-catalog">Parts catalog</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/index.html#topics">Topics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../reference/index.html#packages">Packages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/index.html#starter-scripts">Starter scripts</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../reference/index.html#what-ardupilot-sitl-py-does">What <code class="docutils literal notranslate"><span class="pre">ardupilot_sitl.py</span></code> does</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../reference/index.html#what-px4-sitl-py-does">What <code class="docutils literal notranslate"><span class="pre">px4_sitl.py</span></code> does</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../design/index.html">Design</a><ul>
@@ -196,50 +201,22 @@ its landing gear; the rotors idle until something publishes on the motor
 bus (<a class="reference internal" href="actuators.html"><span class="std std-doc">Actuators</span></a>).</p>
 <p><img alt="" src="../../_images/x500.png" /></p>
 <p>To run a custom vehicle instead, pass a loadout file with <code class="docutils literal notranslate"><span class="pre">config_file:=</span></code>;
-the <a class="reference internal" href="configuration.html"><span class="std std-doc">configuration page</span></a> lists the slots and
+the <a class="reference internal" href="configuration.html"><span class="std std-doc">configuration page</span></a> describes the slots and
 <a class="reference internal" href="../../how-to/index.html"><span class="std std-doc">Change the loadout</span></a> walks through writing one.</p>
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Argument</p></th>
-<th class="head"><p>Default</p></th>
-<th class="head"><p>Meaning</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">config_file</span></code></p></td>
-<td><p>the shipped config</p></td>
-<td><p>Vehicle loadout, expanded at launch.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">name</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">x500</span></code></p></td>
-<td><p>Instance name: the Gazebo model name, the topic namespace (<code class="docutils literal notranslate"><span class="pre">/&lt;name&gt;/...</span></code>) and the TF prefix; letters, digits and underscores. See <a class="reference external" href="https://honurobotics.github.io/gz-maritime/lyrical/tutorials/worlds/several-vehicles.html#several-x500s">Several vehicles</a>.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code>, <code class="docutils literal notranslate"><span class="pre">z</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">0.25</span></code></p></td>
-<td><p>Spawn position (m); the default drops onto the landing gear.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">roll</span></code>, <code class="docutils literal notranslate"><span class="pre">pitch</span></code>, <code class="docutils literal notranslate"><span class="pre">yaw</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
-<td><p>Spawn orientation (rad).</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">world</span></code></p></td>
-<td><p>the ground world</p></td>
-<td><p>Vehicle free world SDF to spawn into.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gui</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
-<td><p>Start the Gazebo GUI.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rviz</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
-<td><p>Start RViz on the instance’s frames.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">use_composition</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
-<td><p>Run the server, the bridge and the state publisher in one process.</p></td>
-</tr>
-</tbody>
-</table>
+<p>To see every argument with its default and what it does:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>launch<span class="w"> </span>x500_gazebo<span class="w"> </span>sim.launch.xml<span class="w"> </span>--show-args
+</pre></div>
+</div>
+<p>They are declared in <a class="reference external" href="https://github.com/HonuRobotics/holybro_models/blob/lyrical/x500_gazebo/launch/sim.launch.xml"><code class="docutils literal notranslate"><span class="pre">sim.launch.xml</span></code></a>. The most used:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">config_file</span></code>: the vehicle loadout, expanded at launch.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: the instance name, which is the Gazebo model name, the topic namespace (<code class="docutils literal notranslate"><span class="pre">/&lt;name&gt;/...</span></code>) and the TF prefix. See <a class="reference external" href="https://honurobotics.github.io/gz-maritime/lyrical/how-to/several-vehicles.html#names-and-overrides">Multiple vehicles</a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code>, <code class="docutils literal notranslate"><span class="pre">z</span></code>, <code class="docutils literal notranslate"><span class="pre">roll</span></code>, <code class="docutils literal notranslate"><span class="pre">pitch</span></code>, <code class="docutils literal notranslate"><span class="pre">yaw</span></code>: where the vehicle is spawned. By default it drops onto the landing gear.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">world</span></code>: the world it is spawned into.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gui</span></code>: <code class="docutils literal notranslate"><span class="pre">gui:=false</span></code> runs without the Gazebo window.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rviz</span></code>: <code class="docutils literal notranslate"><span class="pre">rviz:=true</span></code> starts RViz on the instance’s frames.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ardupilot</span></code>: <code class="docutils literal notranslate"><span class="pre">ardupilot:=true</span></code> spawns the variant ArduPilot can fly, in a world with the time step it needs (<a class="reference external" href="https://honurobotics.github.io/gz-maritime/lyrical/how-to/autopilot/ardupilot-launch.html">ArduPilot with the launch</a>).</p></li>
+</ul>
 <section id="choosing-the-world">
 <h2>Choosing the world<a class="headerlink" href="#choosing-the-world" title="Link to this heading"></a></h2>
 <p>By default the vehicle is spawned into the vehicle free ground world

@@ -99,6 +99,11 @@
 <li class="toctree-l2"><a class="reference internal" href="#parts-catalog">Parts catalog</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#topics">Topics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#packages">Packages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#starter-scripts">Starter scripts</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#what-ardupilot-sitl-py-does">What <code class="docutils literal notranslate"><span class="pre">ardupilot_sitl.py</span></code> does</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#what-px4-sitl-py-does">What <code class="docutils literal notranslate"><span class="pre">px4_sitl.py</span></code> does</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../design/index.html">Design</a><ul>
@@ -185,98 +190,50 @@
 <h1>Reference<a class="headerlink" href="#reference" title="Link to this heading"></a></h1>
 <section id="config-schema">
 <h2>Config schema<a class="headerlink" href="#config-schema" title="Link to this heading"></a></h2>
-<p>The vehicle config is one YAML document with these top level keys:</p>
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Key</p></th>
-<th class="head"><p>Required</p></th>
-<th class="head"><p>Meaning</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
-<td><p>yes</p></td>
-<td><p>the root part everything hangs off</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">topic_namespace</span></code></p></td>
-<td><p>no (<code class="docutils literal notranslate"><span class="pre">x500</span></code>)</p></td>
-<td><p>prefix of every part topic: <code class="docutils literal notranslate"><span class="pre">/&lt;ns&gt;/&lt;name&gt;/...</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">parts</span></code></p></td>
-<td><p>no (<code class="docutils literal notranslate"><span class="pre">[]</span></code>)</p></td>
-<td><p>the parts to fit: slot entries and free placements</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">slots</span></code></p></td>
-<td><p>no</p></td>
-<td><p>extra mount points the parts do not declare themselves</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">extra_bridge_topics</span></code></p></td>
-<td><p>no</p></td>
-<td><p>appended verbatim to the generated bridge config</p></td>
-</tr>
-</tbody>
-</table>
-<p><code class="docutils literal notranslate"><span class="pre">base</span></code> takes <code class="docutils literal notranslate"><span class="pre">type</span></code> (required), <code class="docutils literal notranslate"><span class="pre">name</span></code> (default <code class="docutils literal notranslate"><span class="pre">base_link</span></code>) and
-<code class="docutils literal notranslate"><span class="pre">collision</span></code> (default true).</p>
+<p>The vehicle config is one YAML document:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">topic_namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">x500</span>
+<span class="nt">base</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="nv">x500_airframe</span><span class="p p-Indicator">,</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">base_link</span><span class="p p-Indicator">}</span>
+<span class="nt">parts</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">slot</span><span class="p">:</span><span class="w"> </span><span class="nv">gimbal</span><span class="p p-Indicator">,</span><span class="nt"> type</span><span class="p">:</span><span class="w"> </span><span class="nv">gimbal_camera</span><span class="p p-Indicator">}</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">topic_namespace</span></code>: the prefix of every part topic, <code class="docutils literal notranslate"><span class="pre">/&lt;topic_namespace&gt;/&lt;part</span> <span class="pre">name&gt;/...</span></code>. The launch sets it to the instance’s <code class="docutils literal notranslate"><span class="pre">name</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">base</span></code>: the root part everything hangs off.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">parts</span></code>: the parts to fit, as slot entries and free placements.</p></li>
+</ul>
+<p>Every key is documented in the source, in <a class="reference external" href="https://github.com/HonuRobotics/holybro_models/blob/lyrical/holybro_parts/urdf/assembly.xacro"><code class="docutils literal notranslate"><span class="pre">assembly.xacro</span></code></a>.</p>
 <section id="fitting-a-part">
 <h3>Fitting a part<a class="headerlink" href="#fitting-a-part" title="Link to this heading"></a></h3>
 <p>Entries under <code class="docutils literal notranslate"><span class="pre">parts:</span></code> come in two shapes. A <strong>slot entry</strong> drops a part
 into a slot some part already declares; a <strong>free placement</strong> has no
 <code class="docutils literal notranslate"><span class="pre">slot:</span></code> key and bolts the part to a parent at a pose you give.</p>
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Key</p></th>
-<th class="head"><p>Slot entry</p></th>
-<th class="head"><p>Free placement</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">slot</span></code></p></td>
-<td><p>the slot to fill</p></td>
-<td><p>-</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">of</span></code></p></td>
-<td><p>instance carrying the slot (default <code class="docutils literal notranslate"><span class="pre">base_link</span></code>)</p></td>
-<td><p>-</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">parent</span></code></p></td>
-<td><p>-</p></td>
-<td><p>link to attach to (default the base)</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">type</span></code></p></td>
-<td><p>an accepted type, or <code class="docutils literal notranslate"><span class="pre">none</span></code> to leave empty</p></td>
-<td><p>required</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">name</span></code></p></td>
-<td><p>default: the slot name</p></td>
-<td><p>required</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">xyz</span></code>, <code class="docutils literal notranslate"><span class="pre">rpy</span></code></p></td>
-<td><p>offset from the slot pose</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">xyz</span></code> required, <code class="docutils literal notranslate"><span class="pre">rpy</span></code> optional</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">joint</span></code>, <code class="docutils literal notranslate"><span class="pre">axis</span></code>, <code class="docutils literal notranslate"><span class="pre">collision</span></code></p></td>
-<td><p>optional</p></td>
-<td><p>optional</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">topic</span></code>, <code class="docutils literal notranslate"><span class="pre">gz_topic</span></code>, <code class="docutils literal notranslate"><span class="pre">ros_topic</span></code>, <code class="docutils literal notranslate"><span class="pre">bridge</span></code></p></td>
-<td><p>parts with topics only</p></td>
-<td><p>parts with topics only</p></td>
-</tr>
-</tbody>
-</table>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">parts</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">slot</span><span class="p">:</span><span class="w"> </span><span class="nv">gps</span><span class="p p-Indicator">,</span><span class="nt"> type</span><span class="p">:</span><span class="w"> </span><span class="nv">gps_mast</span><span class="p p-Indicator">,</span><span class="nt"> topic</span><span class="p">:</span><span class="w"> </span><span class="nv">rtk</span><span class="p p-Indicator">}</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="nv">battery_4s</span><span class="p p-Indicator">,</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">battery_aft</span><span class="p p-Indicator">,</span><span class="nt"> xyz</span><span class="p">:</span><span class="w"> </span><span class="s">"-0.09</span><span class="nv"> </span><span class="s">0</span><span class="nv"> </span><span class="s">-0.045"</span><span class="p p-Indicator">,</span><span class="nt"> rpy</span><span class="p">:</span><span class="w"> </span><span class="s">"0</span><span class="nv"> </span><span class="s">0</span><span class="nv"> </span><span class="s">0"</span><span class="p p-Indicator">}</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">slot</span></code> and <code class="docutils literal notranslate"><span class="pre">type</span></code>: the slot to fill and what goes in it, or <code class="docutils literal notranslate"><span class="pre">none</span></code> to leave it empty.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">of</span></code>: the instance that carries the slot, when it is not the base.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">xyz</span></code> and <code class="docutils literal notranslate"><span class="pre">rpy</span></code>: a free placement’s name and pose on its <code class="docutils literal notranslate"><span class="pre">parent</span></code>, which is the base unless given.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">topic</span></code>: renames the topics of a part that has them.</p></li>
+</ul>
 <p>Instance names must be unique across the vehicle.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>The instance key is <code class="docutils literal notranslate"><span class="pre">of:</span></code>, not <code class="docutils literal notranslate"><span class="pre">on:</span></code>. YAML reads a bare <code class="docutils literal notranslate"><span class="pre">on</span></code> as the
-boolean <code class="docutils literal notranslate"><span class="pre">true</span></code>, so the entry silently means something else.</p>
+boolean <code class="docutils literal notranslate"><span class="pre">true</span></code>, so the build or the launch refuses the entry.</p>
 </div>
 </section>
 <section id="ad-hoc-slots">
 <h3>Ad hoc slots<a class="headerlink" href="#ad-hoc-slots" title="Link to this heading"></a></h3>
-<p>Entries under <code class="docutils literal notranslate"><span class="pre">slots:</span></code> add a mount point that no part declares, then fill
-it like any other: <code class="docutils literal notranslate"><span class="pre">of</span></code> (instance, default <code class="docutils literal notranslate"><span class="pre">base_link</span></code>), <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">xyz</span></code>,
-<code class="docutils literal notranslate"><span class="pre">rpy</span></code>, <code class="docutils literal notranslate"><span class="pre">accepts</span></code>, <code class="docutils literal notranslate"><span class="pre">default</span></code>, <code class="docutils literal notranslate"><span class="pre">joint</span></code>, <code class="docutils literal notranslate"><span class="pre">collision</span></code>.</p>
+<p>Entries under <code class="docutils literal notranslate"><span class="pre">slots:</span></code> add a mount point that no part declares, which is
+then filled like any other:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">slots</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">of</span><span class="p">:</span><span class="w"> </span><span class="nv">base_link</span><span class="p p-Indicator">,</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">camera</span><span class="p p-Indicator">,</span><span class="nt"> xyz</span><span class="p">:</span><span class="w"> </span><span class="s">"0.12</span><span class="nv"> </span><span class="s">0</span><span class="nv"> </span><span class="s">0.02"</span><span class="p p-Indicator">,</span><span class="nt"> rpy</span><span class="p">:</span><span class="w"> </span><span class="s">"0</span><span class="nv"> </span><span class="s">0</span><span class="nv"> </span><span class="s">0"</span><span class="p p-Indicator">}</span>
+</pre></div>
+</div>
 </section>
 <section id="errors">
 <h3>Errors<a class="headerlink" href="#errors" title="Link to this heading"></a></h3>
@@ -352,6 +309,61 @@ under the name unless it starts with a slash.</p>
 </tr>
 </tbody>
 </table>
+</section>
+<section id="starter-scripts">
+<h2>Starter scripts<a class="headerlink" href="#starter-scripts" title="Link to this heading"></a></h2>
+<p>Used in <a class="reference external" href="https://honurobotics.github.io/gz-maritime/lyrical/tutorials/autopilot/x500-ardupilot.html">Fly the X500 with ArduPilot</a> and <a class="reference external" href="https://honurobotics.github.io/gz-maritime/lyrical/tutorials/autopilot/x500-px4.html">Fly the X500 with PX4</a>.</p>
+<section id="what-ardupilot-sitl-py-does">
+<span id="what-ardupilot_sitlpy-does"></span><h3>What <code class="docutils literal notranslate"><span class="pre">ardupilot_sitl.py</span></code> does<a class="headerlink" href="#what-ardupilot-sitl-py-does" title="Link to this heading"></a></h3>
+<p>It runs ArduPilot’s <code class="docutils literal notranslate"><span class="pre">sim_vehicle.py</span></code>; <code class="docutils literal notranslate"><span class="pre">--print</span></code> shows the command without
+running it:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sim_vehicle</span><span class="o">.</span><span class="n">py</span> <span class="o">-</span><span class="n">v</span> <span class="n">ArduCopter</span> <span class="o">-</span><span class="n">f</span> <span class="n">quad</span> <span class="o">--</span><span class="n">model</span> <span class="n">JSON</span> <span class="o">-</span><span class="n">I</span> <span class="mi">0</span> <span class="o">-</span><span class="n">l</span> <span class="mf">47.397971</span><span class="p">,</span><span class="mf">8.546164</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">90</span> \
+  <span class="o">--</span><span class="n">add</span><span class="o">-</span><span class="n">param</span><span class="o">-</span><span class="n">file</span><span class="o">=&lt;</span><span class="n">ardupilot</span><span class="o">&gt;/</span><span class="n">Tools</span><span class="o">/</span><span class="n">autotest</span><span class="o">/</span><span class="n">default_params</span><span class="o">/</span><span class="n">copter</span><span class="o">.</span><span class="n">parm</span> \
+  <span class="o">--</span><span class="n">add</span><span class="o">-</span><span class="n">param</span><span class="o">-</span><span class="n">file</span><span class="o">=&lt;</span><span class="n">share</span><span class="o">&gt;/</span><span class="n">params</span><span class="o">/</span><span class="n">x500_ardupilot</span><span class="o">.</span><span class="n">params</span> <span class="o">-</span><span class="n">w</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">--model</span> <span class="pre">JSON</span></code> is the interface the model’s <code class="docutils literal notranslate"><span class="pre">ArduPilotPlugin</span></code> speaks.
+Without it ArduPilot flies a quad of its own and ignores Gazebo.</p></li>
+<li><p>The two files are loaded in that order, and the last one wins.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-l</span></code> is where the worlds here are, and the way the quad faces: east.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-w</span></code> starts from the files, not from what the last run saved.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">ardupilot_sitl.py</span></code> has options of its own:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">--instance</span> <span class="pre">N</span></code> is for a second vehicle.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--params</span> <span class="pre">FILE</span></code> uses another parameters file in place of the packaged one.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--home</span> <span class="pre">LAT,LON,ALT,HEADING</span></code> starts at another place on the Earth.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">--help</span></code> lists every option, as declared in <a class="reference external" href="https://github.com/HonuRobotics/holybro_models/blob/lyrical/x500_gazebo/scripts/ardupilot_sitl.py"><code class="docutils literal notranslate"><span class="pre">ardupilot_sitl.py</span></code></a>.</p>
+<p>Anything else goes to <code class="docutils literal notranslate"><span class="pre">sim_vehicle.py</span></code> as it is: <code class="docutils literal notranslate"><span class="pre">--console</span></code>, <code class="docutils literal notranslate"><span class="pre">--map</span></code>,
+<code class="docutils literal notranslate"><span class="pre">--no-mavproxy</span></code>.</p>
+</section>
+<section id="what-px4-sitl-py-does">
+<span id="what-px4_sitlpy-does"></span><h3>What <code class="docutils literal notranslate"><span class="pre">px4_sitl.py</span></code> does<a class="headerlink" href="#what-px4-sitl-py-does" title="Link to this heading"></a></h3>
+<p>It starts PX4’s own program, told to attach to a model in a running Gazebo
+and not to start one:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>run<span class="w"> </span>x500_gazebo<span class="w"> </span>px4_sitl.py
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">--world</span></code> and <code class="docutils literal notranslate"><span class="pre">--name</span></code> say which model to attach to, when it is not <code class="docutils literal notranslate"><span class="pre">x500</span></code> in the world <code class="docutils literal notranslate"><span class="pre">x500_px4</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--instance</span></code> is for a second vehicle.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--param</span> <span class="pre">NAME=VALUE</span></code> sets one more parameter, over the parameters file.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--daemon</span></code> starts it with no prompt; send commands with <code class="docutils literal notranslate"><span class="pre">$PX4_DIR/build/px4_sitl_default/bin/px4-commander</span></code> and the other <code class="docutils literal notranslate"><span class="pre">px4-*</span></code> programs. PX4 still runs in the foreground of its shell: add <code class="docutils literal notranslate"><span class="pre">&amp;</span></code> to have the shell back.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">--help</span></code> lists every option, as declared in <a class="reference external" href="https://github.com/HonuRobotics/holybro_models/blob/lyrical/x500_gazebo/scripts/px4_sitl.py"><code class="docutils literal notranslate"><span class="pre">px4_sitl.py</span></code></a>.</p>
+<p>The airframe is PX4’s own simulated X500 (<code class="docutils literal notranslate"><span class="pre">4001_gz_x500</span></code>). What this model
+needs different is in <code class="docutils literal notranslate"><span class="pre">x500_gazebo/params/x500_px4.params</span></code>: where its
+rotors are, and two settings so the first flight needs no ground station
+and no remote control.</p>
+<p>It also gives PX4 <code class="docutils literal notranslate"><span class="pre">GZ_IP=127.0.0.1</span></code>, unless <code class="docutils literal notranslate"><span class="pre">GZ_IP</span></code> is already set: Gazebo
+is on this computer. On a computer with several network interfaces, Docker’s
+bridges for one, Gazebo’s transport otherwise has several to choose from,
+and PX4 misses one sensor or another and never arms. With Gazebo on another
+computer, set <code class="docutils literal notranslate"><span class="pre">GZ_IP</span></code> yourself in both, each to its own address on the
+network they share; yours is kept.</p>
+</section>
 </section>
 </section>
 

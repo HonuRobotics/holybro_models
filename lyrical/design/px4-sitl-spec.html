@@ -99,6 +99,11 @@
 <li class="toctree-l2"><a class="reference internal" href="../reference/index.html#parts-catalog">Parts catalog</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/index.html#topics">Topics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/index.html#packages">Packages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/index.html#starter-scripts">Starter scripts</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../reference/index.html#what-ardupilot-sitl-py-does">What <code class="docutils literal notranslate"><span class="pre">ardupilot_sitl.py</span></code> does</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/index.html#what-px4-sitl-py-does">What <code class="docutils literal notranslate"><span class="pre">px4_sitl.py</span></code> does</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Design</a><ul class="current">
@@ -185,10 +190,8 @@
   <section id="px4-sitl-spec">
 <h1>PX4 SITL spec<a class="headerlink" href="#px4-sitl-spec" title="Link to this heading"></a></h1>
 <p>The plan for flying the X500 under PX4 in simulation, stated so each part
-can be verified. It follows the form of <code class="docutils literal notranslate"><span class="pre">bluerobotics_models</span></code>’
-<a class="reference external" href="https://honurobotics.github.io/bluerobotics_models/lyrical/design/specs/SITL_SPEC.html">SITL spec</a>:
-the spec and the source are both editable, a pull request may change either
-or both, and the unit of work and review is a phase.</p>
+can be verified. The spec and the source are both editable, a pull request
+may change either or both, and the unit of work and review is a phase.</p>
 <section id="decisions">
 <h2>Decisions<a class="headerlink" href="#decisions" title="Link to this heading"></a></h2>
 <ul class="simple">
@@ -263,7 +266,7 @@ ArduPilot has a spec of its own.</p></li>
 <p><strong>Objective:</strong> PX4 building against Lyrical’s Gazebo, and the page that
 says how, written alongside the work.</p>
 <p><em>Verified by (human)</em> the procedure in
-<a class="reference external" href="https://honurobotics.github.io/gz-maritime/lyrical/tutorials/autopilot/px4-setup.html">Set up PX4 SITL</a>, ending with a <code class="docutils literal notranslate"><span class="pre">px4</span></code>
+<a class="reference external" href="https://honurobotics.github.io/gz-maritime/lyrical/how-to/autopilot/px4-setup.html">Set up PX4 SITL</a>, ending with a <code class="docutils literal notranslate"><span class="pre">px4</span></code>
 binary that prints its usage.</p>
 </section>
 <section id="phase-1-the-px4-variant-of-the-model">

@@ -99,6 +99,11 @@
 <li class="toctree-l2"><a class="reference internal" href="../reference/index.html#parts-catalog">Parts catalog</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/index.html#topics">Topics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../reference/index.html#packages">Packages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/index.html#starter-scripts">Starter scripts</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../reference/index.html#what-ardupilot-sitl-py-does">What <code class="docutils literal notranslate"><span class="pre">ardupilot_sitl.py</span></code> does</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/index.html#what-px4-sitl-py-does">What <code class="docutils literal notranslate"><span class="pre">px4_sitl.py</span></code> does</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Design</a><ul class="current">
@@ -273,7 +278,7 @@ gimbal.</p></li>
 <p><strong>Objective:</strong> ArduCopter and its Gazebo plugin building against Lyrical’s
 Gazebo, and the page that says how.</p>
 <p><em>Verified by (human)</em> the procedure in
-<a class="reference external" href="https://honurobotics.github.io/gz-maritime/lyrical/tutorials/autopilot/ardupilot-setup.html">Set up ArduPilot SITL</a>, ending with
+<a class="reference external" href="https://honurobotics.github.io/gz-maritime/lyrical/how-to/autopilot/ardupilot-setup.html">Set up ArduPilot SITL</a>, ending with
 upstream’s Iris taking off.</p>
 </section>
 <section id="phase-1-the-ardupilot-variant-of-the-model">
@@ -330,7 +335,7 @@ autopilot’s (its mode, how it arms, its port) stays in its own script.</p>
 for its home, and with 0 where the plan leaves a parameter unused.</p>
 <p><em>Verified by (automated):</em> the mission tests PX4 has still pass on the
 shared code; the plan as sent to ArduPilot. <em>(human):</em>
-<a class="reference external" href="https://honurobotics.github.io/gz-maritime/lyrical/tutorials/autopilot/mission-x500-ardupilot.html">Fly a mission with ArduPilot</a>: every item
+<a class="reference external" href="https://honurobotics.github.io/gz-maritime/lyrical/tutorials/autopilot/mission-x500-ardupilot.html">Fly an X500 mission with ArduPilot</a>: every item
 reached, lands and disarms.</p>
 </section>
 <section id="phase-4-the-launch-several-vehicles-both-at-once">
@@ -344,7 +349,7 @@ option the launch takes a copy of it at 1 ms, <code class="docutils literal notr
 <p><em>Verified by (automated):</em> the launch takes the 1 ms world and spawns the
 variant, with the ROS side as without the option; the 1 ms world is the
 ground but for its step; an instance number moves the port. <em>(human):</em>
-<a class="reference external" href="https://honurobotics.github.io/gz-maritime/lyrical/how-to/ardupilot-launch.html">ArduPilot with the launch</a>.</p>
+<a class="reference external" href="https://honurobotics.github.io/gz-maritime/lyrical/how-to/autopilot/ardupilot-launch.html">ArduPilot with the launch</a>.</p>
 </section>
 </section>
 </section>
