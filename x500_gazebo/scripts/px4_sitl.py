@@ -24,7 +24,7 @@ It builds PX4's environment (the world and model to attach to, the airframe,
 every parameter of the parameters file as PX4_PARAM_<NAME>, and GZ_IP set to
 this computer unless you set it) and replaces itself with `px4`, whose prompt
 you are left at. PX4 is looked for in
---px4-dir or $PX4_DIR; see gz-maritime docs, tutorials/autopilot/px4-setup.
+--px4-dir or $PX4_DIR; see gz-maritime docs, how-to/autopilot/px4-setup.
 
 --print-env prints that environment, one `export` a line, and stops: for a
 look at what PX4 would be given, or to start PX4 some other way.
@@ -94,11 +94,11 @@ def px4_binary(px4_dir):
     """Return PX4's SITL binary under a checkout, or exit saying how to get it."""
     if not px4_dir:
         sys.exit('PX4 not found: give --px4-dir or set PX4_DIR '
-                 '(gz-maritime docs, tutorials/autopilot/px4-setup)')
+                 '(gz-maritime docs, how-to/autopilot/px4-setup)')
     binary = pathlib.Path(px4_dir) / 'build' / 'px4_sitl_default' / 'bin' / 'px4'
     if not binary.is_file():
         sys.exit(f'{binary} does not exist: build PX4 with `make px4_sitl_default` '
-                 '(gz-maritime docs, tutorials/autopilot/px4-setup)')
+                 '(gz-maritime docs, how-to/autopilot/px4-setup)')
     return binary
 
 
@@ -119,8 +119,9 @@ def main(argv=None):
     ap.add_argument('--px4-dir', default=os.environ.get('PX4_DIR'),
                     help='the PX4 checkout (default: $PX4_DIR)')
     ap.add_argument('--daemon', action='store_true',
-                    help='no PX4 prompt; commands go through the px4-* clients. '
-                         'PX4 still runs in the foreground of this shell')
+                    help='no PX4 prompt; commands go through the px4-* clients, in '
+                         '$PX4_DIR/build/px4_sitl_default/bin. PX4 still runs in the '
+                         'foreground of this shell: add & to have the shell back')
     ap.add_argument('--print-env', action='store_true',
                     help='print the environment PX4 would get, and stop')
     args = ap.parse_args(argv)

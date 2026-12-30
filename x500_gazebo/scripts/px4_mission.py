@@ -24,7 +24,7 @@ one: for flying a mission from a script, or checking one with no display.
 The mission is a QGroundControl .plan file. It is uploaded, PX4 is put in
 its mission mode and armed, and the flight is followed until the vehicle
 lands and disarms; the exit code says whether it did. Needs pymavlink,
-which PX4's Python environment has (gz-maritime docs, tutorials/autopilot/px4-setup).
+which PX4's Python environment has (gz-maritime docs, how-to/autopilot/px4-setup).
 """
 
 import argparse
@@ -50,7 +50,7 @@ ONBOARD_PORT = 14540
 def connect(instance, timeout):
     """Return a MAVLink connection to a PX4 instance, after its autopilot's heartbeat."""
     mavutil = pymavlink(
-        'source the PX4 environment (gz-maritime docs, tutorials/autopilot/px4-setup)')
+        'source the PX4 environment (gz-maritime docs, how-to/autopilot/px4-setup)')
     link = mavutil.mavlink_connection(f'udpin:127.0.0.1:{ONBOARD_PORT + instance}')
     if wait_for_autopilot(link, mavutil, timeout):
         return link, mavutil.mavlink

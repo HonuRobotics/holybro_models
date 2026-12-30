@@ -25,7 +25,7 @@ It asks for ArduCopter against the JSON interface the model's ArduPilotPlugin
 speaks, with ArduPilot's defaults for a simulated copter and then the
 parameters file of this package, and replaces itself with sim_vehicle.py,
 whose MAVProxy prompt you are left at. ArduPilot is looked for in
---ardupilot-dir or $ARDUPILOT_DIR; see gz-maritime docs, tutorials/autopilot/ardupilot-setup.
+--ardupilot-dir or $ARDUPILOT_DIR; see gz-maritime docs, how-to/autopilot/ardupilot-setup.
 
 Options this does not know go to sim_vehicle.py as they are (--console,
 --map, --no-mavproxy and the rest).
@@ -52,14 +52,14 @@ def sim_vehicle(ardupilot_dir):
     """Return sim_vehicle.py and the copter defaults under a checkout, or exit saying why."""
     if not ardupilot_dir:
         sys.exit('ArduPilot not found: give --ardupilot-dir or set ARDUPILOT_DIR '
-                 '(gz-maritime docs, tutorials/autopilot/ardupilot-setup)')
+                 '(gz-maritime docs, how-to/autopilot/ardupilot-setup)')
     autotest = pathlib.Path(ardupilot_dir) / 'Tools' / 'autotest'
     tool = autotest / 'sim_vehicle.py'
     defaults = autotest / 'default_params' / 'copter.parm'
     for needed in (tool, defaults):
         if not needed.is_file():
             sys.exit(f'{needed} does not exist: is {ardupilot_dir} an ArduPilot checkout? '
-                     '(gz-maritime docs, tutorials/autopilot/ardupilot-setup)')
+                     '(gz-maritime docs, how-to/autopilot/ardupilot-setup)')
     return tool, defaults
 
 
@@ -80,7 +80,8 @@ def main(argv=None):
     share = pathlib.Path(get_package_share_directory('x500_gazebo'))
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('--instance', type=int, default=0,
-                    help='ArduPilot instance number; one per vehicle (default: 0)')
+                    help='ArduPilot instance number; one per vehicle, each moving '
+                         "ArduPilot's ports by 10 (default: 0)")
     ap.add_argument('--params', default=str(share / 'params' / 'x500_ardupilot.params'),
                     help='parameters file (default: the packaged x500_ardupilot.params)')
     ap.add_argument('--home', default=HOME, metavar='LAT,LON,ALT,HEADING',
@@ -88,7 +89,7 @@ def main(argv=None):
                          'the worlds of this package)')
     ap.add_argument('--keep-params', action='store_true',
                     help='keep the parameters the last run saved, instead of '
-                         'starting from the files again')
+                         "starting from the files again (leaves out sim_vehicle.py's -w)")
     ap.add_argument('--ardupilot-dir', default=os.environ.get('ARDUPILOT_DIR'),
                     help='the ArduPilot checkout (default: $ARDUPILOT_DIR)')
     ap.add_argument('--print', action='store_true', dest='show',

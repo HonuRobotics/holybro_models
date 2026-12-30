@@ -7,8 +7,9 @@
 # The default X500 needs nothing here: every slot of every part fills
 # itself with its default (the airframe fits its four rotors, the battery
 # and the GPS mast). The entries below are how to change that. See
-# holybro_parts/urdf/assembly.xacro for the full rules and the site
-# (vehicles/x500/configuration) for the slots and the catalog.
+# holybro_parts/urdf/assembly.xacro for the full rules and every key,
+# holybro_parts/urdf/x500_airframe.urdf.xacro for the slots, and the site
+# (reference) for the catalog.
 #
 # Topic namespace: part topics default to /<topic_namespace>/<name>/...
 topic_namespace: x500

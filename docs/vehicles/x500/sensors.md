@@ -2,8 +2,9 @@
 
 Sensors are parts fitted into slots, with one exception: the IMU,
 barometer and magnetometer belong to the airframe itself, as the
-autopilot carries them on the real vehicle. The slots and their accepted
-types are in the [configuration page](configuration.md), and new sensor
+autopilot carries them on the real vehicle. The slots, and where the types
+each accepts are documented, are on the
+[configuration page](configuration.md), and new sensor
 parts can be added following the [Add a part](../../how-to/index.md)
 guide.
 
@@ -46,7 +47,7 @@ The world needs `gz-sim-sensors-system` and a GPU for the camera; the worlds
 here run it, and it stays idle while no camera is fitted.
 
 `<name>` is the instance name, `x500` for the default instance, or
-whatever the quad was spawned as ([Several vehicles](https://honurobotics.github.io/gz-maritime/lyrical/tutorials/worlds/several-vehicles.html#several-x500s)).
+whatever the quad was spawned as ([Multiple vehicles](https://honurobotics.github.io/gz-maritime/lyrical/how-to/several-vehicles.html#names-and-overrides)).
 A part topic follows the part's own name (`gps` above), so a part renamed
 or removed in the config moves or drops its topics
 ([Configuration](configuration.md)).

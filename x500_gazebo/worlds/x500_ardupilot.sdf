@@ -10,7 +10,7 @@
       ros2 run x500_gazebo ardupilot_sitl.py
 
   See gz-maritime docs, tutorials/autopilot/x500-ardupilot. ArduPilotPlugin must be
-  on GZ_SIM_SYSTEM_PLUGIN_PATH (gz-maritime docs, tutorials/autopilot/ardupilot-setup);
+  on GZ_SIM_SYSTEM_PLUGIN_PATH (gz-maritime docs, how-to/autopilot/ardupilot-setup);
   without it the world loads and the quad sits there.
 
   model://x500_with_ardupilot carries no world name, unlike the PX4 variant:

@@ -22,7 +22,7 @@
 
   ardupilot:=true spawns the ArduPilot variant of the model, so ArduCopter
   SITL can fly it. It does not start ArduPilot: that is ardupilot_sitl.py,
-  in a shell of its own (gz-maritime docs, how-to/ardupilot-launch).
+  in a shell of its own (gz-maritime docs, how-to/autopilot/ardupilot-launch).
 
       ros2 launch x500_gazebo sim.launch.xml ardupilot:=true
 -->

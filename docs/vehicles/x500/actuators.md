@@ -1,7 +1,7 @@
 # Actuators
 
 Actuators are parts fitted into slots, exactly like the sensors. The
-vehicle's slots and their accepted types are in the
+vehicle's slots, and where the types each accepts are documented, are on the
 [configuration page](configuration.md), and new parts can be added
 following the [Add a part](../../how-to/index.md) guide.
 

@@ -25,7 +25,7 @@ The mission is a QGroundControl .plan file, the same one px4_mission.py
 flies under PX4. It is uploaded, the vehicle is armed and put in AUTO, and
 the flight is followed until the vehicle lands and disarms; the exit code
 says whether it did. Needs pymavlink, which ArduPilot's Python environment
-has (gz-maritime docs, tutorials/autopilot/ardupilot-setup).
+has (gz-maritime docs, how-to/autopilot/ardupilot-setup).
 """
 
 import argparse
@@ -71,7 +71,7 @@ def for_ardupilot(items):
 def connect(instance, timeout):
     """Return a MAVLink connection to an ArduCopter instance, after its heartbeat."""
     mavutil = pymavlink(
-        'source the ArduPilot environment (gz-maritime docs, tutorials/autopilot/ardupilot-setup)')
+        'source the ArduPilot environment (gz-maritime docs, how-to/autopilot/ardupilot-setup)')
     ports = [port + 10 * instance for port in (SERIAL1_PORT, SERIAL0_PORT)]
     deadline = time.time() + timeout
     while time.time() < deadline:

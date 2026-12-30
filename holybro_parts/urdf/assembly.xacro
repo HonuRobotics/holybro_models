@@ -46,6 +46,61 @@
     same name, an unknown key) is caught by holybro_parts.assembly.check
     from the manifest below; the vehicle builds and launches run it.
 
+  The config's keys. This comment is the reference for them: the docs link
+  here. The shipped config (x500_description/config/x500.yaml) shows them in
+  use.
+
+  * Top level:
+      topic_namespace   prefix of every part topic,
+                        /<topic_namespace>/<part name>/... (default: the
+                        vehicle's name); the launch's name:= overrides it
+      base              required: the root part, {type, name (default
+                        base_link), collision (default true)}
+      parts             list of slot entries and free placements
+      slots             list of ad hoc slots: mount points the parts do not
+                        declare themselves
+      hull_displacement, buoyancy
+                        accepted, and used by nothing in this repository
+      extra_bridge_topics
+                        list appended verbatim to the generated ros_gz bridge
+                        config, in its native syntax
+  * A slot entry in parts:
+      slot              slot name on the instance that carries it
+      of                that instance (default: the base)
+      type              a type the slot accepts, or none to leave it empty;
+                        left out, the slot's default
+      name              instance name (default: the slot name), unique across
+                        the vehicle
+      xyz, rpy          offset from the slot's pose (default zero)
+      joint             as above
+      axis              joint axis (default: the part's own spin axis)
+      collision         false fits the part without its contact geometry
+                        (default: the slot's, else true)
+  * A free placement in parts:
+      type, name, xyz   required; an entry without a type is skipped
+      rpy               default zero
+      parent            link to attach to (default: the base)
+      joint, axis, collision
+                        as in a slot entry, with no slot to default to
+  * Either kind of entry, for a part with topics (ignored on any other part):
+      topic             topic base on both the Gazebo and the ROS side; the
+                        part's suffix (/fix) is appended
+      gz_topic, ros_topic
+                        the base on one side only, over topic
+      bridge            native ros_gz_bridge keys merged into the part's
+                        bridge entries
+    A base goes under the topic namespace unless it starts with a slash.
+  * An ad hoc slot:
+      name, xyz         required
+      of                instance it is on (default: the base)
+      rpy               default zero
+      accepts           list of part types that fit (left out: any)
+      default           the type fitted when no entry names the slot, or none
+                        (the default)
+      joint, collision  for the occupant, as a part's own slot declares them
+
+  An unknown key is an error, whose message lists the known ones.
+
   The manifest: every instance is recorded as <assembly_part type name
   parent/> and every slot visited as <assembly_slot of name/>, URDF
   extension elements urdfdom and Gazebo ignore, so tooling downstream (the
